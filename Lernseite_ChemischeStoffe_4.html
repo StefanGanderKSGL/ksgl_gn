@@ -1,188 +1,464 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chemie üben: Formeln und Benennung</title>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemische Formelsprache</title>
 <style>
-:root{--dunkel:#2B2D50;--blau:#5667A5;--hell:#759BCB;--bg:#FFFFFF;--ok:#dff3e3;--okt:#14532d;--no:#fde2e2;--not:#7f1d1d;--hint:#fff1b8;--hintt:#5c4400}
+/* ==========================================================
+   BRANDING: Schulfarben und Rückmeldefarben
+   ========================================================== */
+:root{
+  --dunkelblau:#2B2D50; --blau:#5667A5; --hellblau:#759BCB; --weiss:#FFFFFF;
+  --ok-bg:#DDF3E0; --ok-tx:#14532D;
+  --fail-bg:#FBDADA; --fail-tx:#7F1313;
+  --hint-bg:#FFF1B8; --hint-tx:#5A4300;
+  --ki-bg:#FFC98A;   /* KI-Tutor: orange */
+  --tutor-bg:#E8EEF8;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--dunkel);font:18px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
-header{background:var(--hell);border-bottom:3px solid var(--dunkel);display:flex;align-items:center;gap:18px;padding:8px 22px;min-height:70px}
+body{margin:0;background:var(--weiss);color:var(--dunkelblau);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45}
+header{background:var(--hellblau);border-bottom:4px solid var(--dunkelblau);display:flex;align-items:center;gap:1rem;padding:.5rem 1rem}
 header img{height:90px;width:auto}
-h1{margin:0;font-size:1.6rem;color:var(--dunkel)}
-main{max-width:880px;margin:0 auto;padding:16px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-button{font:inherit;background:var(--blau);color:#fff;border:2px solid var(--blau);border-radius:8px;padding:8px 14px;cursor:pointer}
-button:hover:not(:disabled){background:var(--dunkel);border-color:var(--dunkel)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.alt{background:#fff;color:var(--dunkel);border-color:var(--blau)}
-button[aria-pressed=true]{background:var(--dunkel);border-color:var(--dunkel);color:#fff}
-button:focus-visible,input:focus-visible{outline:3px solid var(--dunkel);outline-offset:2px}
-#ai{margin-left:auto;font-weight:600}
-#stats{font-size:.95rem;border-top:1px solid var(--dunkel);border-bottom:1px solid var(--dunkel);padding:6px 0}
-#chat{height:48vh;min-height:280px;overflow-y:auto;border:2px solid var(--blau);border-radius:10px;padding:12px;background:#f7f9fd}
-.m{max-width:88%;padding:8px 12px;margin:6px 0;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}
-.tutor,.ai{background:#e8edf8;color:var(--dunkel)}
-.user{background:var(--blau);color:#fff;margin-left:auto}
-.ok{background:var(--ok);color:var(--okt);font-weight:600}
-.no{background:var(--no);color:var(--not);font-weight:600}
-.hint{background:var(--hint);color:var(--hintt)}
-.think::after{content:"";animation:d 1.2s steps(4) infinite}
-@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media(prefers-reduced-motion:reduce){.think::after{animation:none;content:"…"}}
-#inp{flex:1;min-width:200px;font:inherit;font-size:1.35rem;padding:10px 14px;border:2px solid var(--dunkel);border-radius:8px;color:var(--dunkel)}
-</style></head><body>
-<header><img id="logo" alt="Logo Kantonsschule Glarus Chemie" hidden><h1>Chemie üben: Formeln und Benennung</h1></header>
+h1{margin:0;color:var(--dunkelblau);font-size:1.9rem}
+main{max-width:920px;margin:0 auto;padding:1rem}
+.zeile{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;align-items:center}
+.btn{background:var(--blau);color:#fff;border:0;border-radius:8px;padding:.55rem .9rem;font:inherit;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.aktiv{outline:3px solid var(--dunkelblau);outline-offset:1px}
+.btn.zweit{background:var(--weiss);color:var(--dunkelblau);border:2px solid var(--blau)}
+:focus-visible{outline:3px solid var(--dunkelblau);outline-offset:2px}
+#status{font-weight:600}
+#stat{background:var(--tutor-bg);border-radius:8px;padding:.5rem .8rem;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center}
+#chat{height:52vh;min-height:280px;overflow-y:auto;border:2px solid var(--dunkelblau);border-radius:10px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem}
+.m{max-width:85%;padding:.5rem .75rem;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.tutor{background:var(--tutor-bg);color:var(--dunkelblau);align-self:flex-start;border-left:5px solid var(--blau)}
+.m.user{background:var(--blau);color:#fff;align-self:flex-end}
+.m.ok{background:var(--ok-bg);color:var(--ok-tx);align-self:flex-start}
+.m.fail{background:var(--fail-bg);color:var(--fail-tx);align-self:flex-start}
+.m.hint{background:var(--hint-bg);color:var(--hint-tx);align-self:flex-start}
+.m.ki{background:var(--ki-bg);color:var(--dunkelblau);align-self:flex-start;border:2px solid #D9822B}
+#eingabe{flex:1;min-width:180px;padding:.5rem .6rem;font:inherit;border:2px solid var(--blau);border-radius:8px;color:var(--dunkelblau)}
+@media (max-width:640px){h1{font-size:1.3rem}header img{height:60px}}
+</style>
+</head>
+<body>
+<header id="kopf"><h1 id="titel"></h1></header>
 <main>
-<div class="row"><span id="modes"></span><span id="ai"></span></div>
-<div id="stats" class="row"><span id="st"></span><button class="alt" id="rst">Statistik zurücksetzen</button></div>
-<div id="chat" aria-live="polite"></div>
-<div class="row"><button id="bh">Hinweis</button><button id="bs">Lösung anzeigen</button><button id="bt">Theorie erklären</button><button id="bn" class="alt">Überspringen</button></div>
-<div class="row"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort"><button id="go">Antworten</button><button id="ba" class="alt">Tutor fragen</button></div>
+  <div class="zeile" id="modi"></div>
+  <div class="zeile"><span id="status"></span></div>
+  <div id="chat" aria-live="polite"></div>
+  <div class="zeile">
+    <button class="btn zweit" id="bHinweis">💡 Hinweis</button>
+    <button class="btn zweit" id="bLoesung">Lösung anzeigen</button>
+    <button class="btn zweit" id="bTheorie">Theorie erklären</button>
+    <button class="btn zweit" id="bNext">Überspringen</button>
+  </div>
+  <div class="zeile">
+    <input id="eingabe" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Deine Antwort oder Frage …">
+    <button class="btn" id="bAntwort">Antworten</button>
+    <button class="btn" id="bFrage">Tutor fragen</button>
+  </div>
+  <div id="stat">
+    <span id="sB"></span><span id="sR"></span><span id="sF"></span><span id="sQ"></span>
+    <button class="btn zweit" id="bReset">Statistik zurücksetzen</button>
+  </div>
 </main>
+
 <script>
-/* ===== KONFIGURATION ===== */
-const PROXY_URL="https://schuleapi.stefan-gander.workers.de"; // <<< HIER die Worker-Adresse eintragen
-const LOGO_SRC="dateien/LogoChemie.png"; // <<< HIER Logo-Pfad (oder Data-URI); leer = kein Logo
-const AI_MAX=80; // max. KI-Anfragen pro Seitenaufruf
-/* ========================= */
-const $=id=>document.getElementById(id);
-const SUBS="₀₁₂₃₄₅₆₇₈₉",fd=f=>f.replace(/\d/g,d=>SUBS[d]);
-const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a*b/gcd(a,b);
-const norm=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[\s\-().]/g,"").replace(/j(?=od)/g,"i");
-const fnorm=s=>s.replace(/\s/g,"").replace(/[₀-₉]/g,d=>d.charCodeAt(0)-8320);
-const tok=f=>[...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m=>[m[1],+m[2]||1]);
-const NM={F:["Fluor",1,"fluorid"],Cl:["Chlor",1,"chlorid"],Br:["Brom",1,"bromid"],I:["Iod",1,"iodid"],O:["Sauerstoff",2,"oxid"],S:["Schwefel",2,"sulfid"],N:["Stickstoff",3,"nitrid"],P:["Phosphor",3,"phosphid"]};
-const ME={Li:["Lithium",[1]],Na:["Natrium",[1]],K:["Kalium",[1]],Mg:["Magnesium",[2]],Ca:["Calcium",[2]],Ba:["Barium",[2]],Al:["Aluminium",[3]],Zn:["Zink",[2]],Fe:["Eisen",[2,3]],Cu:["Kupfer",[1,2]],Ag:["Silber",[1,2]]};
-const G={H:1,Li:1,Na:1,K:1,Mg:2,Ca:2,Ba:2,Al:3,N:5,P:5,O:6,S:6,F:7,Cl:7,Br:7,I:7};
-const val=s=>G[s]<=4?G[s]:8-G[s];
-const ROM={1:"I",2:"II",3:"III"},VAR=["Fe","Cu","Ag"];
-const EL={H:"Wasserstoff",C:"Kohlenstoff"};for(const k in NM)EL[k]=NM[k][0];for(const k in ME)EL[k]=ME[k][0];
-const cnt=(n,s)=>n+" "+EL[s]+(n>1?"atome":"atom");
-const WORD=["","ein Atom","zwei Atome","drei Atome","vier Atome","fünf Atome","sechs Atome"];
-const PF={mono:1,mon:1,di:2,tri:3,tetra:4,tetr:4,penta:5,pent:5,hexa:6,hex:6};
-const THEORY={
-A:"Kurztheorie: Metall + Nichtmetall. Schreibe die Wertigkeiten auf, bestimme das kleinste gemeinsame Vielfache (kgV) und teile es durch die Wertigkeit jedes Elements: Das ergibt die Indizes. Beispiel: Al (3) und O (2), kgV 6, also Al₂O₃. Das Nichtmetall erhält die Endung -id. Bei Fe, Cu und Ag zeigt die römische Ziffer die Wertigkeit.",
-B:"Kurztheorie: Wasserstoffverbindungen. Wasserstoff hat Wertigkeit 1; die Indizes ergeben sich aus der Wertigkeit des Partners (z. B. H₂S, NH₃). Namen: Nichtmetall + «-wasserstoff» (Chlorwasserstoff), Ausnahmen: Wasser und Ammoniak.",
-C:"Kurztheorie: Nichtmetallverbindungen werden mit Zahlpräfixen benannt: 1 mono, 2 di, 3 tri, 4 tetra, 5 penta, 6 hexa. «mono» entfällt am Anfang (Kohlenstoffdioxid). Vokalelision ist erlaubt (Monoxid, Pentoxid). Die Formeln stammen aus einer festen Liste.",
-D:"Kurztheorie: Elementare Stoffe. H, N, O, F, Cl, Br und I bilden zweiatomige Moleküle (O₂). Metalle, Edelgase sowie Phosphor und Schwefel schreibt man hier als einzelnes Atom (Ag, He, P, S)."};
-/* ===== Aufgaben-Generator ===== */
-const T=[];
-function mk(c){c.val=s=>(c.v&&c.v[s])||val(s);c.accept=c.accept||[];c.soft=c.soft||[];
- ["nf","fn"].forEach(d=>T.push({c,dir:d,key:c.f+d,q:d=="nf"?`Wie lautet die Formel von «${c.name}»?`:`Wie heisst «${fd(c.f)}»?`}));}
-for(const m in ME){const[mn,vs]=ME[m];for(const v of vs)for(const a in NM){
- if(m=="Ag"&&v==2&&!"OF".split("").includes(a))continue;
- const w=NM[a][1],L=lcm(v,w),n1=L/v,n2=L/w,an=NM[a][2],vr=VAR.includes(m);
- const c={cat:"A",m,a,var:vr,v:{[m]:v},f:m+(n1>1?n1:"")+a+(n2>1?n2:""),name:vr?`${mn}(${ROM[v]})-${an}`:mn+an};
- const full=norm(mn+ROM[v]+an),bare=norm(mn+an);
- if(vr){c.accept=[full];if(v==2){c.soft=[bare];c.softNote="Gib die Wertigkeit bitte mit römischer Ziffer an: "+c.name+"."}}
- else{c.accept=[bare];c.soft=[full];c.softNote=`Bei ${mn} ist keine römische Ziffer nötig: ${c.name}.`}
- mk(c);}}
-[["HF","Fluorwasserstoff"],["HCl","Chlorwasserstoff"],["HBr","Bromwasserstoff"],["HI","Iodwasserstoff"],["H2O","Wasser"],["H2S","Schwefelwasserstoff"],["NH3","Ammoniak"],["PH3","Phosphorwasserstoff"]].forEach(([f,n])=>mk({cat:"B",f,name:n,accept:[norm(n)]}));
-[["CO","Kohlenstoffmonoxid",["Kohlenmonoxid","Kohlenstoffmonooxid","Kohlenmonooxid"]],["CO2","Kohlenstoffdioxid",["Kohlendioxid"]],["NO","Stickstoffmonoxid",["Stickstoffmonooxid"]],["NO2","Stickstoffdioxid"],["N2O","Distickstoffmonoxid",["Distickstoffmonooxid"]],["N2O5","Distickstoffpentoxid",["Distickstoffpentaoxid"]],["SO2","Schwefeldioxid"],["SO3","Schwefeltrioxid"],["PCl3","Phosphortrichlorid"],["PCl5","Phosphorpentachlorid"]].forEach(([f,n,alt])=>mk({cat:"C",f,name:n,accept:[n,...(alt||[])].map(norm)}));
-[["O2","Sauerstoff"],["H2","Wasserstoff"],["N2","Stickstoff"],["F2","Fluor"],["Cl2","Chlor"],["Br2","Brom"],["I2","Iod"],["P","Phosphor"],["S","Schwefel"],["Ag","Silber"],["Cu","Kupfer"],["Fe","Eisen"],["Al","Aluminium"],["Na","Natrium"],["Zn","Zink"],["He","Helium"],["Ne","Neon"],["Ar","Argon"]].forEach(([f,n])=>mk({cat:"D",f,name:n,accept:[norm(n)]}));
-/* ===== Lösungsweg (berechnet) ===== */
-function steps(c){const f=c.f,tk=tok(f);
- if(c.cat=="D"){const mol=/\d/.test(f);return[mol?`Schritt 1: ${c.name} liegt als zweiatomiges Molekül vor (H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂), also Index 2.`:`Schritt 1: Metalle, Edelgase sowie Phosphor und Schwefel schreibt man hier als einzelnes Atom ohne Index.`,`Ergebnis: ${fd(f)} (${c.name})`]}
- if(c.cat=="C"){const[[a,n1],[b,n2]]=tk;return["Schritt 1: Nichtmetallverbindungen werden nicht über Wertigkeiten hergeleitet, sondern mit Zahlpräfixen benannt.",`Schritt 2: ${fd(f)} enthält ${cnt(n1,a)} und ${cnt(n2,b)}.`,"Schritt 3: Präfixe: 1 mono, 2 di, 3 tri, 4 tetra, 5 penta, 6 hexa.","Schritt 4: «mono» entfällt am Anfang. Bei Oxiden ist «monoxid» statt «monooxid» erlaubt (Vokalelision).",`Ergebnis: ${fd(f)} heisst ${c.name}`]}
- const[[a,na],[b,nb]]=tk,va=c.val(a),vb=c.val(b),L=na*va;
- const r=(s,v)=>c.var&&s==c.m?`${EL[s]}(${ROM[v]}): Die römische Ziffer gibt die Wertigkeit an: ${v}.`:s=="Zn"?"Zink besitzt immer Wertigkeit 2.":`${EL[s]} steht in Hauptgruppe ${G[s]} und besitzt Wertigkeit ${v}.`;
- return[`Schritt 1: ${r(a,va)}`,`Schritt 2: ${r(b,vb)}`,`Schritt 3: Kleinstes gemeinsames Vielfaches = ${L}.`,`Schritt 4: ${cnt(na,a)} liefer${na>1?"n":"t"} insgesamt Wertigkeit ${L}.`,`Schritt 5: ${cnt(nb,b)} liefer${nb>1?"n":"t"} ebenfalls Wertigkeit ${L}.`,`Ergebnis: ${fd(c.f)} (${c.name})`]}
-/* ===== Prüfung und Diagnose ===== */
-function check(t,raw){const c=t.c;
- if(t.dir=="nf"){const u=fnorm(raw);return u==c.f?{ok:1}:{h:diagF(c,u)}}
- const u=norm(raw);if(c.accept.includes(u))return{ok:1};if(c.soft.includes(u))return{ok:1,note:c.softNote};return{h:diagN(c,u)}}
-function diagF(c,e0){const e=c.f,tk=tok(e);
- if(c.cat=="D"){const mol=/\d/.test(e);return mol?[`Liegt ${c.name} als einzelnes Atom oder als Molekül vor? Denk an H, N, O, F, Cl, Br und I.`,`${c.name} bildet ein zweiatomiges Molekül: Das Symbol bekommt den Index 2.`]:["Metalle, Edelgase sowie Phosphor und Schwefel schreibt man hier als einzelnes Atom, also nur mit dem Symbol.","Schreibe nur das Symbol, ohne Index, und achte auf Gross-/Kleinschreibung."]}
- const u=e0;
- if(u.toLowerCase()==e.toLowerCase())return["Achte auf Gross- und Kleinschreibung: «CO» (Kohlenstoff, Sauerstoff) ist etwas anderes als «Co» (Cobalt).","Das erste Zeichen eines Symbols ist gross, das zweite klein."];
- if(!/^([A-Z][a-z]?\d*)+$/.test(u))return["Schreibe die Formel mit Elementsymbolen und Indizes, zum Beispiel Al2O3.","Gross-/Kleinschreibung zählt; Indizes dürfen als normale Ziffern stehen."];
- const ut=tok(u),sy=x=>x.map(y=>y[0]).sort().join();
- if(sy(ut)!=sy(tk))return[`Prüfe die Elementsymbole. Welches Symbol hat ${tk.map(x=>EL[x[0]]).join(" bzw. ")}?`,`Gesucht sind die Symbole ${tk.map(x=>x[0]).join(" und ")}.`];
- if(ut[0][0]!=tk[0][0])return["Prüfe die Reihenfolge der Symbole.","Bei Metallverbindungen steht das Metall zuerst, bei Wasserstoffverbindungen meist H (Ausnahmen: NH3, PH3)."];
- if(c.cat=="C")return["Das Zahlpräfix im Namen gibt die Anzahl der Atome an (mono 1, di 2, tri 3, tetra 4, penta 5, hexa 6). Wie viele Atome sind es?","Fehlt vor dem ersten Element ein Präfix, steht dort ein einzelnes Atom."];
- const[a,b]=tk.map(x=>x[0]),va=c.val(a),vb=c.val(b);
- if(ut[0][1]*va==ut[1][1]*vb)return["Die Indizes lassen sich noch kürzen.","Verwende das kleinste ganzzahlige Verhältnis."];
- const g2=`${EL[a]} hat Wertigkeit ${va}, ${EL[b]} hat Wertigkeit ${vb}. Wie lautet das kgV?`;
- return c.var?[`Welche Wertigkeit besitzt ${EL[c.m]}? Die römische Ziffer im Namen verrät sie.`,g2]:["Gleiche zuerst die Wertigkeiten aus.",g2]}
-function diagN(c,u){const f=c.f;
- if(c.cat=="D")return[`Welches Element hat das Symbol ${f.replace(/\d/g,"")}?`,`Der Name beginnt mit «${c.name[0]}».`];
- if(c.cat=="B"){const x=tok(f).find(y=>y[0]!="H")[0];return["Wasserstoffverbindungen enden meist auf «-wasserstoff» (Ausnahmen: Wasser, Ammoniak). Welches Nichtmetall ist gebunden?",`Das Nichtmetall ist ${EL[x]}.`]}
- if(c.cat=="C"){const[[a,n1],[b,n2]]=tok(f),e1=norm(EL[a]),root=norm(NM[b][2]),ks=[""].concat(Object.keys(PF));let p=null;
-  for(const p1 of ks)if(u.startsWith(p1+e1)){const rest=u.slice(p1.length+e1.length);for(const p2 of ks)if(rest==p2+root)p=[p1,p2]}
-  const g2=`Zähle die Atome in ${fd(f)}: ${EL[a]} ${n1}, ${EL[b]} ${n2}. Präfixe: 1 mono, 2 di, 3 tri, 4 tetra, 5 penta, 6 hexa.`;
-  if(!p)return["Der Name besteht aus Zahlpräfix + Element + Zahlpräfix + Stamm mit Endung -id (z. B. Schwefeldioxid). Wie heissen die beiden Elemente?",`Die Elemente sind ${EL[a]} und ${EL[b]}.`];
-  if(p[0]=="mono")return["Das Präfix «mono» wird beim ersten Element weggelassen.",g2];
-  const c1=p[0]?PF[p[0]]:1,c2=p[1]?PF[p[1]]:1;
-  return[`Wie lautet das Präfix für ${WORD[c1!=n1?n1:n2]}?`,g2]}
- const m=c.m,mn=norm(EL[m]),an=norm(NM[c.a][2]),v=c.v[m],w=c.val(c.a),n2=tok(f).find(y=>y[0]==c.a)[1],n1=tok(f)[0][1];
- if(!u.startsWith(mn))return[`Wie heisst das Metall mit dem Symbol ${m}?`,`Der Name beginnt mit «${EL[m].slice(0,3)}».`];
- const rest=u.slice(mn.length);let num=null;
- if(rest==an)num="";else for(let k=1;k<4;k++)if(rest.startsWith("i".repeat(k))&&rest.slice(k)==an)num=k;
- if(num===null)return[`Wie heisst das Anion von ${EL[c.a]}? Anionen von Nichtmetallen enden auf «-id».`,`Das Anion heisst «${NM[c.a][2]}».`];
- const g2=`${EL[c.a]} hat Wertigkeit ${w}, es sind ${n2} Atome: Gesamtwertigkeit ${w*n2}. Teile durch ${n1} ${EL[m]}atom${n1>1?"e":""}.`;
- if(num==="")return["Bei diesem Element ist die Wertigkeit nicht Standard. Welche Ziffer gehört in die Klammer?",g2];
- return c.var?[`Welche Wertigkeit besitzt ${EL[m]} in ${fd(f)}? Rechne mit der Wertigkeit von ${EL[c.a]} zurück.`,g2]:[`Welche Wertigkeit besitzt ${EL[m]}?`,`${EL[m]} hat Wertigkeit ${v}.`]}
-function hint0(t){const c=t.c,f=c.f;
- if(c.cat=="D")return t.dir=="nf"?`Liegt ${c.name} als einzelnes Atom oder als Molekül vor?`:`Welches Element hat das Symbol ${f.replace(/\d/g,"")}?`;
- if(c.cat=="C")return t.dir=="nf"?"Das Zahlpräfix im Namen gibt die Anzahl der Atome an (mono 1, di 2, tri 3 …).":"Benenne mit Zahlpräfixen (mono, di, tri …). «mono» entfällt am Anfang.";
- if(c.cat=="B")return t.dir=="nf"?"Welche Wertigkeit hat das Nichtmetall? Gleiche sie mit der Wertigkeit von Wasserstoff aus.":"Nichtmetall + «-wasserstoff» (Ausnahmen: Wasser, Ammoniak).";
- return t.dir=="nf"?"Welche Wertigkeiten haben die beiden Elemente? Gleiche sie mit dem kgV aus.":"Nenne zuerst das Metall (bei Fe, Cu, Ag mit römischer Ziffer), dann das Nichtmetall mit der Endung -id."}
-/* ===== Zustand und Oberfläche ===== */
-const chat=$("chat"),inp=$("inp"),hist=[];
-let mode=3,queue=[],rounds=0,cur=null,fails=0,hinted=0,fin=0,lastD=null,hc=0,aiN=0,busy=0;
-let S={t:0,r:0,f:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem("chemStat")||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem("chemStat",JSON.stringify(S))}catch(e){}stat()};
-const stat=()=>{const n=S.r+S.f;$("st").textContent=`Aufgaben: ${S.t} · Richtig: ${S.r} · Falsch: ${S.f} · Erfolgsquote: ${n?Math.round(100*S.r/n):0} %`};
-function say(k,txt){const d=document.createElement("div");d.className="m "+k;d.textContent=txt;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;if(k!="sys"&&k!="think")hist.push({role:k=="user"?"user":"assistant",content:txt});return d}
-const aiOn=()=>/^https:\/\/\S+$/.test(PROXY_URL)&&!/DEIN-WORKER/.test(PROXY_URL);
-const aiUp=()=>aiOn()&&location.protocol!="file:"&&navigator.onLine;
-function ui(){const a=aiUp();$("ai").textContent=a?"KI Tutor ist aktiv":"KI-Tutor ist inaktiv";
- $("bh").disabled=!cur||!!fin;$("bs").disabled=!cur||!!fin||!(fails>0||hinted);$("bn").textContent=fin?"Nächste Aufgabe":"Überspringen";
- $("bt").disabled=$("ba").disabled=!!busy;inp.disabled=false;inp.placeholder=cur&&cur.dir=="nf"?"Formel eingeben, z. B. Al2O3":"Namen eingeben, z. B. Calciumchlorid";inp.focus()}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function nextTask(){if(!queue.length){queue=shuffle(T.filter(t=>mode==3||t.dir==(mode==1?"nf":"fn")));if(rounds++)say("sys",`Alle ${queue.length} Aufgaben dieses Modus wurden einmal gestellt. Sie werden neu gemischt.`)}
- cur=queue.pop();fails=hinted=fin=hc=0;lastD=null;say("tutor",cur.q);ui()}
-function setMode(m){mode=m;queue=[];rounds=0;[...$("modes").children].forEach((b,i)=>b.setAttribute("aria-pressed",i+1==m));say("sys",["Modus 1: Name → Formel","Modus 2: Formel → Name","Modus 3: Gemischt"][m-1]);nextTask()}
-["Modus 1: Name → Formel","Modus 2: Formel → Name","Modus 3: Gemischt"].forEach((n,i)=>{const b=document.createElement("button");b.className="alt";b.textContent=n;b.onclick=()=>setMode(i+1);$("modes").appendChild(b)});
-function submit(){const raw=inp.value.trim();if(!raw||!cur)return;inp.value="";
- if(fin){say("tutor","Diese Aufgabe ist abgeschlossen. Klicke auf «Nächste Aufgabe».");return}
- say("user",raw);const r=check(cur,raw);if(!cur.done){cur.done=1;S.t++}
- if(r.ok){S.r++;fin=1;const c=cur.c,tk=tok(c.f);let w="";if(c.cat=="A"||c.cat=="B")w=` (${tk[0][0]}: ${c.val(tk[0][0])}, ${tk[1][0]}: ${c.val(tk[1][0])})`;
-  say("ok",`✅ Richtig: ${fd(c.f)} ist ${c.name}.${w}${r.note?"\n"+r.note:""}`);const t=cur;setTimeout(()=>{if(cur===t&&fin)nextTask()},r.note?3200:1500)}
- else{S.f++;fails++;lastD=r.h;hc=Math.min(fails,1);say("no","❌ Noch nicht richtig");say("hint","💡 "+r.h[Math.min(fails-1,1)]);if(fails>=2)say("tutor","Du kannst dir mit «Lösung anzeigen» den Lösungsweg ansehen.")}
- save();ui()}
-inp.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();submit()}});$("go").onclick=submit;
-$("bh").onclick=()=>{if(lastD){say("hint","💡 "+lastD[hc]);hc=1}else{hinted=1;say("hint","💡 "+hint0(cur))}ui()};
-$("bs").onclick=()=>{fin=1;say("tutor","Lösungsweg:\n"+steps(cur.c).join("\n"));ui()};
-$("bn").onclick=()=>{if(!fin)say("sys","Aufgabe übersprungen.");nextTask()};
-$("rst").onclick=()=>{if(confirm("Statistik wirklich zurücksetzen?")){S={t:0,r:0,f:0};save();inp.focus()}};
-window.addEventListener("online",ui);window.addEventListener("offline",ui);
-/* ===== KI-Tutor (nur auf Anfrage) ===== */
-const SYS=`Du bist ein freundlicher Chemie-Tutor für Schweizer Gymnasiasten (ca. 11. Klasse). Antworte auf Deutsch mit Schweizer Rechtschreibung (ss statt ß), in der Du-Form, in einfacher Sprache und mit höchstens 90 Wörtern. Schreibe ohne Markdown (keine Sterne, keine Überschriften). Du erklärst nur das Aufstellen chemischer Formeln und die Benennung chemischer Verbindungen; Fragen zu anderen Themen lehnst du freundlich ab. Arbeite sokratisch: Rückfragen, Tipps, Ermutigung, keine fertigen Lösungen. Verrate die Lösung der aktuellen Aufgabe nur, wenn der Status «abgeschlossen» ist. Ob eine Antwort richtig ist, entscheidet nie du, sondern die Seite.
-WERTIGKEITSMODELL (verbindlich, vereinfacht): Hauptgruppe 1: 1; 2: 2; 3: 3; 4: 4; 5: 3; 6: 2; 7: 1; Hauptgruppe 8 (Edelgase): keine Verbindungen. Nebengruppenelemente: Standard 2, Abweichung mit römischer Ziffer (Eisen(III)-oxid). Zn immer 2 ohne Ziffer; Fe 2 oder 3; Cu 1 oder 2; Ag 1 oder 2. Standardwertigkeit 2: Ziffer optional; Abweichung: Ziffer Pflicht. Formeln über Wertigkeiten und kgV (Beispiel Al2O3: 3 und 2, kgV 6).
-KATEGORIEN: A Metall-Nichtmetall (Endung -id). B Wasserstoffverbindungen (HF Fluorwasserstoff, HCl Chlorwasserstoff, HBr Bromwasserstoff, HI Iodwasserstoff, H2O Wasser, H2S Schwefelwasserstoff, NH3 Ammoniak, PH3 Phosphorwasserstoff). C Nichtmetallverbindungen aus fester Liste mit Zahlpräfixen mono, di, tri, tetra, penta, hexa (CO, CO2, NO, NO2, N2O, N2O5, SO2, SO3, PCl3, PCl5); «mono» am Anfang weglassen; Vokalelision (Monoxid, Pentoxid) erlaubt; auch Kohlenmonoxid und Kohlendioxid gelten. D Elementare Stoffe: O2, H2, N2, F2, Cl2, Br2, I2 als Moleküle; P, S, Metalle und Edelgase als einzelne Atome.`;
-async function askAI(q,shown){if(busy)return;const th=THEORY[cur.c.cat];
- if(shown)say("user",shown);
- const fail=(why,tech)=>{say("no",`${why}${tech?` (Technisch: ${tech})`:""}`);say("tutor",th);ui()};
- if(!aiOn())return fail("Der KI-Tutor ist nicht eingerichtet (PROXY_URL fehlt). Die Übung läuft normal weiter.");
- if(location.protocol=="file:")return fail("Der KI-Tutor ist beim lokalen Öffnen nicht verfügbar; er funktioniert nur auf der GitHub-Pages-Seite.");
- if(aiN>=AI_MAX)return fail("Das Limit an KI-Anfragen für diesen Seitenaufruf ist erreicht.");
- aiN++;busy=1;ui();const th0=say("tutor think","KI-Tutor denkt nach");
- const ctx=`${SYS}\n\nAKTUELLE AUFGABE: ${cur.q}\nGEHEIME LÖSUNG: ${fd(cur.c.f)} / ${cur.c.name}\nSTATUS: ${fin?"abgeschlossen":"offen"}`;
- const msgs=[];hist.slice(-6).forEach(m=>{const l=msgs[msgs.length-1];if(l&&l.role==m.role)l.content+="\n"+m.content;else msgs.push({...m})});
- if(!msgs.length||msgs[msgs.length-1].role!="user")msgs.push({role:"user",content:q});
- try{const r=await fetch(PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:ctx},...msgs],max_tokens:400})});
-  if(!r.ok){let b="";try{b=(await r.text()).slice(0,120)}catch(e){}throw new Error("HTTP "+r.status+(b?": "+b:""))}
-  const d=await r.json();let tx=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
-  if(Array.isArray(tx))tx=tx.map(x=>x.text||"").join("");
-  tx=(tx||"").replace(/[*_`#]/g,"").trim();th0.remove();busy=0;
-  if(!tx)return fail("Der Tutor hat diesmal keine Antwort geliefert. Versuche es nochmals.");
-  say("ai",tx);ui()}
- catch(e){th0.remove();busy=0;fail("Der Tutor ist gerade nicht erreichbar.",e.message)}}
-$("bt").onclick=()=>{if(!cur)return;if(!aiUp()&&!aiOn()){say("user","Theorie erklären");say("tutor",THEORY[cur.c.cat]);ui();return}askAI("Erkläre mir die Theorie zur aktuellen Aufgabe, ohne die Lösung zu verraten.","Theorie erklären")};
-$("ba").onclick=()=>{const q=inp.value.trim();if(!q){say("tutor","Schreibe zuerst deine Frage ins Eingabefeld und klicke dann auf «Tutor fragen».");inp.focus();return}inp.value="";askAI(q,q)};
-/* ===== Start ===== */
-if(LOGO_SRC){const l=$("logo");l.onerror=()=>{l.hidden=true};l.onload=()=>{l.hidden=false};l.src=LOGO_SRC}
-stat();
-say("tutor","Hallo! Ich bin dein Chemie-Tutor. Wähle oben einen Modus und beantworte die Fragen im Eingabefeld (Enter zum Bestätigen). Ich prüfe deine Antworten und gebe dir Hinweise. Mit «Hinweis» und «Lösung anzeigen» kommst du weiter. Der KI-Tutor hilft dir nur, wenn du «Tutor fragen» oder «Theorie erklären» anklickst (sofern er aktiv ist).");
-setMode(3);
-</script></body></html>
+/* ==========================================================
+   1. KONFIGURATION
+   ========================================================== */
+const PROXY_URL = 'https://schuleapi.stefan-gander.workers.dev'; // Cloudflare Worker (https-Adresse)
+const LOGO_SRC  = 'dateien/LogoChemie.png';                      // leer lassen = kein Logo
+const AI_MAX    = 80;                                            // max. KI-Anfragen pro Seitenaufruf
+
+/* ==========================================================
+   2. BRANDING: siehe CSS-Variablen in :root (oben im Style-Block)
+   ========================================================== */
+
+/* ==========================================================
+   3. INHALT: alles Themenabhängige (Formeln und Benennung)
+   ========================================================== */
+const INHALT = {
+  titel: 'Chemische Formelsprache',
+  themenrahmen: 'Formeln und Benennung chemischer Verbindungen',
+  modi: [
+    {id:1, label:'Modus 1: Name → Formel'},
+    {id:2, label:'Modus 2: Formel → Name'},
+    {id:3, label:'Modus 3: Gemischt'}
+  ],
+  // Wertigkeit nach Hauptgruppe (vereinfachtes Modell)
+  wertigkeit: {1:1, 2:2, 3:3, 4:4, 5:3, 6:2, 7:1},
+  modellText: 'Hauptgruppe 8 (Edelgase) bildet keine Verbindungen. Halbmetalle werden nicht verwendet. Nebengruppenelemente haben standardmässig Wertigkeit 2; abweichende Wertigkeiten stehen im Namen als römische Ziffer (z. B. Eisen(III)-oxid, Kupfer(I)-chlorid, Silber(I)-oxid). Zink hat immer Wertigkeit 2 und nie eine Ziffer.',
+  roemisch: {1:'I', 2:'II', 3:'III'},
+  // Metalle: s=Symbol, n=Name, w=Wertigkeiten, std=Standard, z=römische Ziffer im Namen
+  metalle: [
+    {s:'Li',n:'Lithium',w:[1],std:1,z:false}, {s:'Na',n:'Natrium',w:[1],std:1,z:false}, {s:'K',n:'Kalium',w:[1],std:1,z:false},
+    {s:'Mg',n:'Magnesium',w:[2],std:2,z:false}, {s:'Ca',n:'Calcium',w:[2],std:2,z:false}, {s:'Ba',n:'Barium',w:[2],std:2,z:false},
+    {s:'Al',n:'Aluminium',w:[3],std:3,z:false}, {s:'Zn',n:'Zink',w:[2],std:2,z:false},
+    {s:'Fe',n:'Eisen',w:[2,3],std:2,z:true}, {s:'Cu',n:'Kupfer',w:[1,2],std:2,z:true}, {s:'Ag',n:'Silber',w:[1,2],std:2,z:true}
+  ],
+  // Anionen: s=Symbol, en=Elementname, suf=Endung im Namen, w=Wertigkeit
+  anionen: [
+    {s:'F',en:'Fluor',suf:'fluorid',w:1}, {s:'Cl',en:'Chlor',suf:'chlorid',w:1}, {s:'Br',en:'Brom',suf:'bromid',w:1}, {s:'I',en:'Iod',suf:'iodid',w:1},
+    {s:'O',en:'Sauerstoff',suf:'oxid',w:2}, {s:'S',en:'Schwefel',suf:'sulfid',w:2},
+    {s:'N',en:'Stickstoff',suf:'nitrid',w:3}, {s:'P',en:'Phosphor',suf:'phosphid',w:3}
+  ],
+  wasserstoff: {s:'H', n:'Wasserstoff', w:1},
+  bNamen: {F:'Fluorwasserstoff',Cl:'Chlorwasserstoff',Br:'Bromwasserstoff',I:'Iodwasserstoff',O:'Wasser',S:'Schwefelwasserstoff',N:'Ammoniak',P:'Phosphorwasserstoff'},
+  bVorn: ['N','P'],   // Nichtmetall wird vor H geschrieben (NH3, PH3)
+  // Kategorie C: [Formel, Name, weitere erlaubte Namen]
+  kC: [
+    ['CO','Kohlenstoffmonoxid','Kohlenmonoxid'], ['CO2','Kohlenstoffdioxid','Kohlendioxid'],
+    ['NO','Stickstoffmonoxid'], ['NO2','Stickstoffdioxid'], ['N2O','Distickstoffmonoxid'], ['N2O5','Distickstoffpentoxid'],
+    ['SO2','Schwefeldioxid'], ['SO3','Schwefeltrioxid'], ['PCl3','Phosphortrichlorid'], ['PCl5','Phosphorpentachlorid']
+  ],
+  // Kategorie D: [Formel, Name]
+  kD: [
+    ['O2','Sauerstoff'],['H2','Wasserstoff'],['N2','Stickstoff'],['F2','Fluor'],['Cl2','Chlor'],['Br2','Brom'],['I2','Iod'],
+    ['P','Phosphor'],['S','Schwefel'],['Ag','Silber'],['Cu','Kupfer'],['Fe','Eisen'],['Al','Aluminium'],['Na','Natrium'],['Zn','Zink'],
+    ['He','Helium'],['Ne','Neon'],['Ar','Argon']
+  ],
+  praefixe: ['mono','di','tri','tetra','tetr','penta','pent','hexa','hex'],
+  // Vokalelision: beide Schreibweisen werden akzeptiert (links wird zu rechts normalisiert)
+  elision: [['monooxid','monoxid'],['pentaoxid','pentoxid'],['tetraoxid','tetroxid'],['hexaoxid','hexoxid']],
+  regeln: [
+    'Namen von Kategorie C: Zahlpräfixe mono, di, tri, tetra, penta, hexa. «mono» entfällt am Anfang (Kohlenstoffdioxid, nicht Monokohlenstoffdioxid). Zusätzlich gelten Kohlenmonoxid und Kohlendioxid.',
+    'Vokalelision ist erlaubt: Monoxid statt Monooxid, Pentoxid statt Pentaoxid.',
+    'Formeln werden über Wertigkeiten und das kleinste gemeinsame Vielfache (kgV) hergeleitet (Kategorie A und B). Kategorie C und D stammen aus festen Listen.',
+    'Metalle und Edelgase werden als einzelne Atome ohne Index geschrieben.'
+  ],
+  theorie: {
+    A: 'Bei Metall-Nichtmetall-Verbindungen steht das Metall zuerst, das Nichtmetall endet im Namen auf -id (z. B. Natriumchlorid). Die Indizes folgen aus den Wertigkeiten: Das kleinste gemeinsame Vielfache (kgV) der beiden Wertigkeiten, geteilt durch die Wertigkeit eines Elements, ergibt dessen Index. Die Wertigkeit entspricht in den Hauptgruppen 1 bis 4 der Gruppennummer, in den Gruppen 5, 6 und 7 sind es 3, 2 und 1. Nebengruppenelemente haben meist Wertigkeit 2; weicht sie ab, steht sie im Namen als römische Ziffer, z. B. Eisen(III)-oxid.',
+    B: 'Wasserstoffverbindungen leitest du ebenfalls über die Wertigkeiten her; Wasserstoff hat Wertigkeit 1. Die Namen lernst du als Liste, z. B. Chlorwasserstoff (HCl), Schwefelwasserstoff (H₂S), Ammoniak (NH₃) und Wasser (H₂O). Bei NH₃ und PH₃ steht das Nichtmetall zuerst.',
+    C: 'Nichtmetallverbindungen leitest du nicht über Wertigkeiten her, du lernst sie als feste Liste. Zahlpräfixe geben die Anzahl der Atome an: mono (1), di (2), tri (3), tetra (4), penta (5), hexa (6). Beim ersten Element entfällt «mono» (Kohlenstoffdioxid). Statt «Monooxid» und «Pentaoxid» schreibt man «Monoxid» und «Pentoxid».',
+    D: 'Elementare Stoffe bestehen aus nur einer Atomsorte. H₂, N₂, O₂, F₂, Cl₂, Br₂ und I₂ bilden zweiatomige Moleküle. Metalle und Edelgase schreibst du als einzelne Atome ohne Index (z. B. Na, He). Phosphor und Schwefel schreibst du in dieser Übung als P und S.'
+  },
+  // Lösungsweg-Regeln für Kategorie C und D
+  wegRegel: {
+    C: 'Regel: Zahlpräfixe geben die Atomanzahl an, «mono» entfällt beim ersten Element.',
+    D: 'Regel: Zweiatomig sind H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂. Metalle, Edelgase, P und S stehen als einzelne Atome.'
+  },
+  // Hinweise nach Fehlertyp: [Hinweis 1, Hinweis 2]. Platzhalter: {el} {w} {w1} {w2}
+  hinweise: {
+    wertigkeit:    ['Welche Wertigkeit besitzt {el}?', '{el} hat in dieser Verbindung die Wertigkeit {w}. Gleiche damit die Indizes aus.'],
+    indizes:       ['Gleiche zuerst die Wertigkeiten aus.', 'Bestimme das kgV der Wertigkeiten {w1} und {w2} und teile es durch die Wertigkeit des jeweiligen Elements.'],
+    praefix:       ['Wie lautet das Präfix für zwei Atome?', 'Präfixe: mono = 1, di = 2, tri = 3, tetra = 4, penta = 5, hexa = 6. Beim ersten Element entfällt «mono».'],
+    praefixFormel: ['Die Zahlpräfixe im Namen geben die Indizes an.', 'Präfixe: mono = 1, di = 2, tri = 3, tetra = 4, penta = 5, hexa = 6. Ohne Präfix steht kein Index.'],
+    ziffer:        ['Bei diesem Element ist die Wertigkeit nicht Standard. Welche Ziffer gehört in die Klammer?', 'Die römische Ziffer entspricht der Wertigkeit des Metalls in dieser Verbindung. Berechne sie aus der Wertigkeit des Nichtmetalls.'],
+    elementar:     ['Kommt dieser Stoff als zweiatomiges Molekül vor?', 'Zweiatomig sind H₂, N₂, O₂, F₂, Cl₂, Br₂ und I₂. Metalle, Edelgase, P und S schreibst du ohne Index.'],
+    sonst:         ['Prüfe Elementsymbole, Schreibweise und Reihenfolge nochmals.', 'Das Metall (bzw. Wasserstoff) steht zuerst, das Nichtmetall danach und endet im Namen auf -id. Achte auf Gross- und Kleinschreibung bei Symbolen.']
+  },
+  texte: {
+    frage: {NF:'Aufgabe: Wie lautet die Formel von «{x}»?', FN:'Aufgabe: Wie lautet der Name von {x}?'},
+    ok: '✅ Richtig! {f} heisst {n}.',
+    fail: '❌ Noch nicht richtig',
+    ziffernHinweis: 'Gib bei diesem Metall die römische Ziffer an (z. B. Kupfer(II)-oxid).',
+    begruessung: 'Hallo! Ich bin dein Tutor. Wähle oben einen Übungsmodus. Ich stelle dir Aufgaben und prüfe deine Antworten. Bei Fehlern gebe ich dir Hinweise, mit «Lösung anzeigen» siehst du den Lösungsweg. Fragen zur Theorie beantwortet der KI-Tutor (🤖, orange) über «Tutor fragen» oder «Theorie erklären».'
+  }
+};
+
+/* ==========================================================
+   4. PROGRAMMLOGIK
+   ========================================================== */
+const $ = id => document.getElementById(id);
+const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+const sub   = s => String(s).replace(/\d/g, d => SUBS[d]);
+const unsub = s => String(s).replace(/[₀-₉]/g, c => c.charCodeAt(0) - 8320).replace(/\s+/g, '');
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+const kgv = (a,b) => a * b / gcd(a,b);
+const mischen = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+// Namen normalisieren: Gross/Klein, Bindestriche, Leerzeichen, Umlaute, Vokalelision
+function norm(s){
+  let x = String(s).toLowerCase().replace(/[\s\-–]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+  INHALT.elision.forEach(([a,b]) => { x = x.split(a).join(b); });
+  return x;
+}
+// Formel in Elemente zerlegen: "Fe2O3" -> [{s:'Fe',n:2},{s:'O',n:3}], sonst null
+function parse(x){
+  if (!/^([A-Z][a-z]?\d*)+$/.test(x)) return null;
+  return [...x.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m => ({s:m[1], n:m[2] ? +m[2] : 1}));
+}
+
+/* ---------- Aufgabengenerator ---------- */
+function erzeuge(){
+  const I = INHALT, pool = [], keys = new Set();
+  const add = t => { t.key = t.formel + '|' + t.ric; if (!keys.has(t.key)) { keys.add(t.key); pool.push(t); } };
+  const beide = b => ['NF','FN'].forEach(r => add(Object.assign({}, b, {ric:r, startTyp: r==='NF' ? b.startNF : b.startFN})));
+  const bilde = (e1,e2,vorn) => {
+    const L = kgv(e1.w,e2.w), n1 = L/e1.w, n2 = L/e2.w;
+    const s1 = e1.s + (n1>1?n1:''), s2 = e2.s + (n2>1?n2:'');
+    return {L, n1, n2, formel: vorn ? s2+s1 : s1+s2};
+  };
+  // Kategorie A: Metall + Nichtmetall
+  I.metalle.forEach(m => m.w.forEach(v => I.anionen.forEach(a => {
+    const e1 = {s:m.s, n:m.n, w:v, ws:m.w}, e2 = {s:a.s, n:a.en, w:a.w, ws:[a.w]};
+    const name = m.n + (m.z ? '(' + I.roemisch[v] + ')-' : '') + a.suf;
+    const akz = [{n:norm(name)}];
+    if (m.z && v === m.std) akz.push({n:norm(m.n + a.suf), note:true}); // Ziffer optional
+    beide(Object.assign({kat:'A', e1, e2, name, akzN:akz, startNF:'wertigkeit', startFN:(m.z && v !== m.std) ? 'ziffer' : 'sonst'}, bilde(e1,e2,false)));
+  })));
+  // Kategorie B: Wasserstoffverbindungen
+  I.anionen.forEach(a => {
+    const h = I.wasserstoff, e1 = {s:h.s, n:h.n, w:h.w, ws:[h.w]}, e2 = {s:a.s, n:a.en, w:a.w, ws:[a.w]};
+    const name = I.bNamen[a.s];
+    beide(Object.assign({kat:'B', e1, e2, name, akzN:[{n:norm(name)}], startNF:'wertigkeit', startFN:'sonst'}, bilde(e1,e2,I.bVorn.includes(a.s))));
+  });
+  // Kategorie C und D: feste Listen
+  I.kC.forEach(([f,n,...alt]) => beide({kat:'C', formel:f, name:n, alt, akzN:[n,...alt].map(x => ({n:norm(x)})), startNF:'praefixFormel', startFN:'praefix'}));
+  I.kD.forEach(([f,n]) => beide({kat:'D', formel:f, name:n, akzN:[{n:norm(n)}], startNF:'elementar', startFN:'sonst'}));
+  return pool;
+}
+
+/* ---------- Zustand ---------- */
+const pool = erzeuge();
+let modus = 0, queue = [], aufg = null, chatLog = [], kiZahl = 0, busy = false, runde = 0;
+const STAT_KEY = 'chemFormelsprache_stat';
+let stat = ladeStat();
+function ladeStat(){ try { const s = JSON.parse(localStorage.getItem(STAT_KEY)); if (s && typeof s.bearbeitet === 'number') return s; } catch(e){} return {bearbeitet:0, richtig:0, falsch:0}; }
+function speichereStat(){ try { localStorage.setItem(STAT_KEY, JSON.stringify(stat)); } catch(e){} anzeigeStat(); }
+function anzeigeStat(){
+  const g = stat.richtig + stat.falsch;
+  $('sB').textContent = 'Bearbeitet: ' + stat.bearbeitet;
+  $('sR').textContent = '✅ Richtig: ' + stat.richtig;
+  $('sF').textContent = '❌ Falsch: ' + stat.falsch;
+  $('sQ').textContent = 'Erfolgsquote: ' + (g ? Math.round(100*stat.richtig/g) + ' %' : '–');
+}
+
+/* ---------- Chat ---------- */
+function nachricht(typ, text){
+  const d = document.createElement('div');
+  d.className = 'm ' + typ;
+  d.textContent = (typ === 'ki' ? '🤖 ' : '') + text;   // nur Text, kein HTML
+  $('chat').appendChild(d);
+  $('chat').scrollTop = $('chat').scrollHeight;
+  chatLog.push({role: typ === 'user' ? 'user' : 'assistant', content: text});
+  return d;
+}
+const fokus = () => $('eingabe').focus();
+function aktualisiere(){
+  const st = aufg && aufg.st, offen = !!aufg && !st.closed;
+  $('bHinweis').disabled = !offen;
+  $('bLoesung').disabled = !offen || !(st.fehler > 0 || st.hinted);
+  $('bTheorie').disabled = !aufg;
+  $('bFrage').disabled = !aufg;
+  $('bNext').disabled = !aufg;
+  $('bNext').textContent = (aufg && st.closed) ? 'Nächste Aufgabe' : 'Überspringen';
+}
+
+/* ---------- Aufgabenablauf ---------- */
+function waehleModus(id){
+  modus = id; queue = []; runde = 0;
+  document.querySelectorAll('#modi .btn').forEach(b => b.classList.toggle('aktiv', +b.dataset.id === id));
+  naechste();
+}
+function naechste(){
+  if (!queue.length){
+    queue = mischen(pool.filter(t => modus === 3 || (modus === 1 ? t.ric === 'NF' : t.ric === 'FN')));
+    if (runde++ > 0) nachricht('tutor', 'Du hast alle Aufgaben dieser Auswahl einmal bearbeitet. Es geht von vorne los.');
+  }
+  aufg = queue.pop();
+  aufg.st = {fehler:0, hc:{}, lastTyp:null, hinted:false, closed:false, answered:false};
+  const x = aufg.ric === 'NF' ? aufg.name : sub(aufg.formel);
+  nachricht('tutor', INHALT.texte.frage[aufg.ric].replace('{x}', x));
+  aktualisiere(); fokus();
+}
+function hinweisText(typ, lvl){
+  const t = aufg, a = INHALT.hinweise[typ] || INHALT.hinweise.sonst;
+  return a[Math.min(lvl,2)-1]
+    .replace('{el}', t.e1 ? t.e1.n : '').replace('{w}', t.e1 ? t.e1.w : '')
+    .replace('{w1}', t.e1 ? t.e1.w : '').replace('{w2}', t.e2 ? t.e2.w : '');
+}
+// Bewertung ausschliesslich durch den Code (Akzeptanzliste)
+function bewerte(t, e){
+  if (t.ric === 'NF'){
+    const x = unsub(e);
+    if (x === t.formel) return {ok:true};
+    const p = parse(x); let typ = 'sonst';
+    if (p){
+      if (t.kat === 'A' || t.kat === 'B'){
+        if (p.length === 2 && p[0].s !== p[1].s && p.every(q => q.s === t.e1.s || q.s === t.e2.s)){
+          const c1 = p.find(q => q.s === t.e1.s).n, c2 = p.find(q => q.s === t.e2.s).n;
+          if (!(c1 === t.n1 && c2 === t.n2))
+            typ = t.e1.ws.some(v => v !== t.e1.w && c1*v === c2*t.e2.w) ? 'wertigkeit' : 'indizes';
+        }
+      } else {
+        const ps = parse(t.formel);
+        if (p.length === ps.length && p.every(q => ps.some(r => r.s === q.s))) typ = t.kat === 'C' ? 'praefixFormel' : 'elementar';
+      }
+    }
+    return {ok:false, typ};
+  }
+  const x = norm(e), tr = t.akzN.find(a => a.n === x);
+  if (tr) return {ok:true, note: tr.note ? INHALT.texte.ziffernHinweis : ''};
+  let typ = 'sonst';
+  if (t.kat === 'A'){
+    const bs = s => s.replace(/\([ivx]+\)/g, '');
+    if (bs(x) === bs(t.akzN[0].n)) typ = /\([ivx]+\)/.test(x) ? 'wertigkeit' : 'ziffer';
+  } else if (t.kat === 'C'){
+    const re = new RegExp(INHALT.praefixe.slice().sort((a,b) => b.length - a.length).join('|'), 'g');
+    const st = s => s.replace(re, '');
+    if (t.akzN.some(a => st(a.n) === st(x))) typ = 'praefix';
+  }
+  return {ok:false, typ};
+}
+function antworten(){
+  if (busy) return;
+  if (!aufg){ nachricht('tutor', 'Wähle zuerst oben einen Übungsmodus.'); return fokus(); }
+  if (aufg.st.closed){ naechste(); return; }
+  const e = $('eingabe').value.trim();
+  if (!e) return fokus();
+  $('eingabe').value = '';
+  nachricht('user', e);
+  const st = aufg.st, r = bewerte(aufg, e);
+  if (!st.answered){ st.answered = true; stat.bearbeitet++; }
+  if (r.ok){
+    stat.richtig++; speichereStat();
+    nachricht('ok', INHALT.texte.ok.replace('{f}', sub(aufg.formel)).replace('{n}', aufg.name) + (r.note ? '\n' + r.note : ''));
+    naechste();
+  } else {
+    stat.falsch++; speichereStat(); st.fehler++;
+    st.lastTyp = r.typ; st.hc[r.typ] = (st.hc[r.typ] || 0) + 1;
+    nachricht('fail', INHALT.texte.fail);
+    nachricht('hint', '💡 ' + hinweisText(r.typ, st.hc[r.typ]));
+    aktualisiere(); fokus();
+  }
+}
+function hinweis(){
+  if (!aufg || aufg.st.closed) return;
+  const st = aufg.st, typ = st.lastTyp || aufg.startTyp;
+  st.hc[typ] = (st.hc[typ] || 0) + 1; st.hinted = true;
+  nachricht('hint', '💡 ' + hinweisText(typ, st.hc[typ]));
+  aktualisiere(); fokus();
+}
+// Lösungsweg wird berechnet, nicht frei formuliert
+function loesungsweg(t){
+  const f = sub(t.formel);
+  if (t.e1){
+    const {e1, e2, n1, n2, L} = t;
+    const at = (n,x) => n + ' ' + x.n + 'atom' + (n>1 ? 'e' : ''), v = n => n>1 ? 'liefern' : 'liefert';
+    return ['Schritt 1: ' + e1.n + ' besitzt Wertigkeit ' + e1.w + '.',
+            'Schritt 2: ' + e2.n + ' besitzt Wertigkeit ' + e2.w + '.',
+            'Schritt 3: Kleinstes gemeinsames Vielfaches = ' + L + '.',
+            'Schritt 4: ' + at(n1,e1) + ' ' + v(n1) + ' insgesamt Wertigkeit ' + L + '.',
+            'Schritt 5: ' + at(n2,e2) + ' ' + v(n2) + ' ebenfalls Wertigkeit ' + L + '.',
+            'Ergebnis: ' + f + ' = ' + t.name];
+  }
+  const z = [f + ' heisst ' + t.name + '.'];
+  if (t.alt && t.alt.length) z.push('Ebenfalls erlaubt: ' + t.alt.join(', ') + '.');
+  z.push(INHALT.wegRegel[t.kat]);
+  return z;
+}
+function loesung(){
+  if (!aufg || aufg.st.closed) return;
+  aufg.st.closed = true;
+  nachricht('tutor', 'Lösung: ' + (aufg.ric === 'NF' ? sub(aufg.formel) : aufg.name) + '\n\n' + loesungsweg(aufg).join('\n'));
+  aktualisiere(); fokus();
+}
+
+/* ---------- KI-Tutor ---------- */
+const kiAktiv = () => /^https:\/\/[^\s]+$/.test(PROXY_URL) && !/DEIN-/.test(PROXY_URL);
+function bereinige(t){
+  return String(t).replace(/\*\*|__|`/g,'').replace(/^\s*#+\s*/gm,'').replace(/^\s*[*\-]\s+/gm,'• ').replace(/\*/g,'').trim();
+}
+function fachtext(){
+  const I = INHALT, w = Object.keys(I.wertigkeit).map(k => 'Gruppe ' + k + ' = ' + I.wertigkeit[k]).join(', ');
+  return 'Wertigkeit der Hauptgruppen: ' + w + '. ' + I.modellText + '\n' +
+    'Metalle: ' + I.metalle.map(m => m.n + ' (' + m.s + ', Wertigkeit ' + m.w.join(' oder ') + ')').join(', ') + '.\n' +
+    'Nichtmetalle: ' + I.anionen.map(a => a.en + ' (' + a.s + ', Wertigkeit ' + a.w + ', Namensendung -' + a.suf + ')').join(', ') + '.\n' +
+    'Wasserstoffverbindungen: ' + Object.keys(I.bNamen).map(k => k + ' -> ' + I.bNamen[k]).join(', ') + '.\n' +
+    'Nichtmetallverbindungen (feste Liste): ' + I.kC.map(c => c[0] + ' = ' + c.slice(1).join(' / ')).join('; ') + '.\n' +
+    'Elementare Stoffe: ' + I.kD.map(d => d[0] + ' = ' + d[1]).join(', ') + '.\n' + I.regeln.join(' ') + '\n' +
+    'Kurztheorie: ' + Object.values(I.theorie).join(' ');
+}
+function systemPrompt(){
+  const t = aufg, loes = t.formel ? sub(t.formel) + ' = ' + t.name : '';
+  return 'Du bist der KI-Tutor einer Lernseite für Schweizer Gymnasiasten (ca. 11. Klasse). Thema: ' + INHALT.themenrahmen + '.\n' +
+    'Regeln: Antworte auf Deutsch mit Schweizer Rechtschreibung (ss statt ß), in der Du-Form, in einfacher Sprache und mit höchstens 90 Wörtern. ' +
+    'Erkläre Theorie, gib Tipps, stelle Rückfragen und ermutige. Arbeite sokratisch: Stelle Fragen, statt fertige Antworten zu geben. ' +
+    'Verrate die Lösung der aktuellen Aufgabe nur, wenn der Status «abgeschlossen» ist. ' +
+    'Beantworte keine Fragen ausserhalb des Themas, lehne sie freundlich ab und führe zur Aufgabe zurück. Verwende keine Markdown-Formatierung (kein ** und kein #).\n\n' +
+    'Fachlicher Teil (verbindlich, verwende exakt dieses vereinfachte Modell):\n' + fachtext() + '\n\n' +
+    'Aktuelle Aufgabe: ' + (t.ric === 'NF' ? 'Formel von «' + t.name + '» angeben' : 'Name von ' + sub(t.formel) + ' angeben') + '\n' +
+    'Geheime Lösung: ' + loes + '\nStatus: ' + (t.st.closed ? 'abgeschlossen' : 'offen');
+}
+async function frageKI(frage, text){
+  if (!aufg || busy) return;
+  const theorie = INHALT.theorie[aufg.kat];
+  if (!kiAktiv()){ nachricht('tutor', 'Der KI-Tutor ist inaktiv (keine gültige PROXY_URL). Hier die Kurztheorie:\n\n' + theorie); return fokus(); }
+  if (kiZahl >= AI_MAX){ nachricht('tutor', 'Das Limit für KI-Anfragen dieser Sitzung ist erreicht. Hier die Kurztheorie:\n\n' + theorie); return fokus(); }
+  nachricht('user', frage);
+  kiZahl++; busy = true;
+  const denk = document.createElement('div');
+  denk.className = 'm ki'; denk.textContent = '🤖 Der KI-Tutor denkt nach …';
+  $('chat').appendChild(denk); $('chat').scrollTop = $('chat').scrollHeight;
+  const letzte = chatLog.slice(-6).map(m => ({role:m.role, content:m.content}));
+  letzte[letzte.length-1].content = text;
+  try {
+    const res = await fetch(PROXY_URL, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({messages:[{role:'system', content:systemPrompt()}, ...letzte], max_tokens:400})});
+    if (!res.ok){ let tx = ''; try { tx = (await res.text()).slice(0,150); } catch(e){} throw new Error('HTTP ' + res.status + (tx ? ': ' + tx : '')); }
+    const data = await res.json();
+    const inh = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    denk.remove();
+    if (!inh || !String(inh).trim()) nachricht('tutor', 'Der KI-Tutor hat keine verwertbare Antwort geliefert. Formuliere die Frage etwas anders oder versuche es nochmals.');
+    else nachricht('ki', bereinige(inh));
+  } catch (err){
+    denk.remove();
+    nachricht('tutor', 'Der Tutor ist gerade nicht erreichbar. (Technisch: ' + err.message + ')\n\nKurztheorie: ' + theorie);
+  }
+  busy = false; aktualisiere(); fokus();
+}
+function tutorFragen(){
+  const q = $('eingabe').value.trim();
+  if (!q){ nachricht('tutor', 'Schreibe zuerst deine Frage ins Eingabefeld und klicke dann auf «Tutor fragen».'); return fokus(); }
+  $('eingabe').value = '';
+  frageKI(q, q);
+}
+function theorieErklaeren(){
+  if (!aufg) return;
+  if (!kiAktiv()){ nachricht('tutor', 'Kurztheorie:\n\n' + INHALT.theorie[aufg.kat]); return fokus(); }
+  frageKI('Theorie erklären', 'Erkläre mir bitte kurz die Theorie, die zur aktuellen Aufgabe gehört. Verrate die Lösung nicht.');
+}
+
+/* ---------- Selbsttest und Start ---------- */
+(function selbsttest(){
+  const ok = pool.length >= 200;
+  console[ok ? 'log' : 'error']('Selbsttest Aufgabenpool: ' + pool.length + ' eindeutige Aufgaben (Minimum 200) ' + (ok ? '→ OK' : '→ FEHLER'));
+})();
+
+function start(){
+  $('titel').textContent = INHALT.titel;
+  if (LOGO_SRC){
+    const img = document.createElement('img');
+    img.src = LOGO_SRC; img.alt = 'Logo Kantonsschule Glarus Chemie';
+    img.onerror = () => img.remove();
+    $('kopf').insertBefore(img, $('titel'));
+  }
+  INHALT.modi.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = m.label; b.dataset.id = m.id;
+    b.onclick = () => waehleModus(m.id);
+    $('modi').appendChild(b);
+  });
+  $('status').textContent = '🤖 ' + (kiAktiv() ? 'KI-Tutor ist aktiv' : 'KI-Tutor ist inaktiv');
+  $('bHinweis').onclick = hinweis;
+  $('bLoesung').onclick = loesung;
+  $('bTheorie').onclick = theorieErklaeren;
+  $('bNext').onclick = naechste;
+  $('bAntwort').onclick = antworten;
+  $('bFrage').onclick = tutorFragen;
+  $('bReset').onclick = () => {
+    if (confirm('Statistik wirklich zurücksetzen?')){ stat = {bearbeitet:0, richtig:0, falsch:0}; speichereStat(); }
+    fokus();
+  };
+  $('eingabe').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); antworten(); } });
+  anzeigeStat(); aktualisiere();
+  nachricht('tutor', INHALT.texte.begruessung);
+  fokus();
+}
+start();
+</script>
+</body>
+</html>
