@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bindungslehre</title>
+<style>
+/* ==== BRANDING (Schulfarben) ==== */
+:root{--dunkelblau:#2B2D50;--blau:#5667A5;--hellblau:#759BCB;--weiss:#FFFFFF;
+--ok:#D9F2E0;--okt:#14532D;--err:#FBDADA;--errt:#7F1D1D;--hint:#FFF3C4;--hintt:#5C4300;--ki:#FFB066;--tutor:#E9EDF7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--weiss);color:var(--dunkelblau);font:16px/1.5 system-ui,Arial,sans-serif}
+header{background:var(--hellblau);border-bottom:3px solid var(--dunkelblau);display:flex;justify-content:center;align-items:center;gap:16px;padding:10px}
+header img{height:90px;display:block}
+h1{margin:0;color:var(--dunkelblau);font-size:2rem}
+main{max-width:860px;margin:0 auto;padding:12px}
+#status{font-size:.9rem;margin-bottom:8px}
+#karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+button{background:var(--blau);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:.95rem;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.karte{padding:16px;text-align:left;font-size:1rem}
+.karte small{display:block;opacity:.9;margin-top:4px}
+#chat{border:2px solid var(--hellblau);border-radius:10px;height:46vh;min-height:260px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.m{padding:8px 12px;border-radius:10px;max-width:88%;white-space:pre-wrap}
+.t{background:var(--tutor)}.u{background:var(--blau);color:#fff;align-self:flex-end}
+.ok{background:var(--ok);color:var(--okt)}.err{background:var(--err);color:var(--errt)}.hint{background:var(--hint);color:var(--hintt)}
+.ai{background:var(--ki);color:var(--dunkelblau)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#inp{flex:1;min-width:180px;padding:8px;border:2px solid var(--hellblau);border-radius:8px;font-size:1rem;color:var(--dunkelblau)}
+#stat{margin-top:14px;font-size:.9rem;border-top:2px solid var(--dunkelblau);padding-top:8px}
+sub,sup{line-height:0}
+</style></head><body>
+<header><img id="logo" alt="Logo Kantonsschule Glarus Chemie"><h1 id="titel"></h1></header>
+<main>
+<div id="status"></div>
+<div id="start"><h2>Wähle einen Aufgabentyp</h2><div id="karten"></div></div>
+<div id="uebung" hidden>
+ <div id="chat" aria-live="polite"></div>
+ <div class="row">
+  <button id="bHint">Hinweis</button><button id="bLoes" disabled>Lösung anzeigen</button>
+  <button id="bTheo">Theorie erklären</button><button id="bSkip">Überspringen / Nächste Aufgabe</button>
+  <button id="bWechsel">Aufgabentyp wechseln</button>
+ </div>
+ <div class="row"><input id="inp" autocomplete="off" aria-label="Antwort">
+  <button id="bAnt">Antworten</button><button id="bFrag">Tutor fragen</button></div>
+</div>
+<div id="stat"></div>
+</main>
+<script>
+/* ==================== KONFIGURATION ==================== */
+const PROXY_URL = "https://schuleapi.stefan-gander.workers.dev"; // Adresse des Cloudflare Workers
+const LOGO_SRC  = "dateien/LogoChemie.png"; // leer lassen = kein Logo
+const AI_MAX    = 80; // maximale KI-Anfragen pro Seitenaufruf
+
+/* ==================== INHALT (themenabhängig) ==================== */
+const INHALT = {
+ titel: "Bindungslehre",
+ // Kationen: [Symbol, Name, mögliche Wertigkeiten]
+ kat: [["Li","Lithium",[1]],["Na","Natrium",[1]],["K","Kalium",[1]],["Mg","Magnesium",[2]],["Ca","Calcium",[2]],["Ba","Barium",[2]],["Al","Aluminium",[3]],["Zn","Zink",[2]],["Fe","Eisen",[2,3]],["Cu","Kupfer",[1,2]],["Ag","Silber",[1,2]]],
+ // Anionen: [Symbol, Name, Ladungsbetrag]
+ an: [["F","Fluorid",1],["Cl","Chlorid",1],["Br","Bromid",1],["I","Iodid",1],["O","Oxid",2],["S","Sulfid",2],["N","Nitrid",3],["P","Phosphid",3]],
+ ue: ["Zn","Fe","Cu","Ag"], // Übergangsmetalle
+ typen: [
+  ["Theorie","Bindungstypen, Metall- und Ionenbindung (Lernziele 1–7)"],
+  ["Salzformeln","Aus dem Namen die Verhältnisformel aufstellen"],
+  ["Auflösen von Salzen","Reaktionsgleichung für das Auflösen in Wasser"],
+  ["Fällungsreaktionen","Reaktionsgleichung einer Fällung"]],
+ min: {1:20,2:30,3:10,4:10},
+ intro: "Hallo! Ich bin dein Tutor. Ich stelle dir Aufgaben, prüfe deine Antworten und gebe Hinweise. Mit «Hinweis», «Lösung anzeigen» und «Theorie erklären» helfe ich dir weiter. Den KI-Tutor 🤖 fragst du mit «Tutor fragen».",
+ fmt: {3:"Eingabeformat: NaCl (s) -> Na+(aq) + Cl-(aq)", 4:"Eingabeformat: 2NaBr(aq) + CaCl2(aq) -> 2NaCl(aq) + CaBr2(s)"},
+ hw: {
+  t2:{wert:"Bei diesem Element ist die Wertigkeit nicht Standard. Welche Ziffer gehört in die Klammer?",
+      ladung:"Wie viele Elektronen gibt {m} ab bzw. nimmt {n} auf, um Edelgaskonfiguration zu erreichen?",
+      ausgl:"Ein Salz ist insgesamt neutral. Gleiche zuerst die positiven und negativen Ladungen aus.",
+      kuerzen:"Gib das kleinste ganzzahlige Verhältnis der Ionen an.",
+      reihe:"In der Verhältnisformel steht das Metall vorne.",
+      gross:"Achte auf Gross- und Kleinschreibung der Elementsymbole."},
+  t3:{ladung:"Welche Ladung hat das Ion? Denk an die Edelgaskonfiguration.",
+      bilanz:"Zähle die Atome und die Ladungen auf beiden Seiten. Stimmen sie überein?",
+      zustand:"Das feste Salz ist (s), gelöste Teilchen sind (aq).",
+      produkte:"Welche Ionen entstehen beim Auflösen?",
+      format:"Verwende -> als Pfeil und schreibe die Aggregatzustände in Klammern hinter jede Formel."},
+  t4:{bilanz:"Zähle die Atome auf beiden Seiten. Stimmen sie überein?",
+      zustand:"Das feste Salz ist (s), gelöste Teilchen sind (aq). Welches Salz gilt in dieser Aufgabe als unlöslich? Nur dieses ist (s).",
+      produkte:"Bei der Fällung tauschen die Kationen ihre Partner (Anionen).",
+      ladung:"Zähle die Atome auf beiden Seiten. Stimmen sie überein?",
+      format:"Verwende -> als Pfeil und schreibe die Aggregatzustände in Klammern hinter jede Formel."},
+  g:{2:"ladung",3:"format",4:"produkte"}},
+ // Kurztheorie je Lernziel
+ kt: {
+  1:"Es gibt drei Bindungstypen: Metallbindung (Metallatome, z. B. Eisen), Ionenbindung (Metall + Nichtmetall, z. B. NaCl) und Elektronenpaarbindung (Nichtmetalle, z. B. H2O).",
+  2:"Valenzelektronen sind die Elektronen der äussersten Schale. Der Atomrumpf ist das Atom ohne seine Valenzelektronen (Kern plus innere Schalen) und damit positiv geladen.",
+  3:"Der Metallcharakter nimmt in einer Hauptgruppe von oben nach unten zu und in einer Periode von links nach rechts ab. Je weiter aussen und schwächer gebunden die Valenzelektronen sind, desto leichter werden sie abgegeben.",
+  4:"Im Elektronengasmodell sitzen die positiven Atomrümpfe in einem Gitter, umgeben von frei beweglichen Valenzelektronen. Diese leiten den Strom, und die Rümpfe lassen sich verschieben, ohne dass die Bindung bricht (Verformbarkeit).",
+  5:"Nach der Edelgasregel streben Atome die Elektronenkonfiguration eines Edelgases an. Metalle geben Elektronen ab (Na → Na+ + e-), Nichtmetalle nehmen Elektronen auf (Cl + e- → Cl-) oder teilen sie sich in Molekülen.",
+  6:"Ein Ionengitter ist eine regelmässige, dreidimensionale Anordnung von positiven und negativen Ionen, die sich gegenseitig anziehen. Verschiebt man Schichten, stossen sich gleich geladene Ionen ab: Salze sind spröde.",
+  7:"Die Verhältnisformel gibt das kleinste ganzzahlige Verhältnis der Ionen an, z. B. CaCl2 für 1 Ca2+ : 2 Cl-.",
+  8:"Metalle geben alle Valenzelektronen ab, Nichtmetalle nehmen bis zur Edelgaskonfiguration auf. Die Ladungen müssen sich ausgleichen (kgV). Beispiel: Al3+ und O2-: kgV 6, also 2 Al3+ und 3 O2-: Al2O3.",
+  9:"Beim Auflösen trennt Wasser das Ionengitter, die Ionen liegen einzeln gelöst (aq) vor. Beispiel: MgCl2 (s) -> Mg2+(aq) + 2 Cl-(aq).",
+  10:"Bei einer Fällung tauschen die Kationen ihre Anionen. Das Produkt, das als unlöslich gilt, ist (s), alles andere (aq). Beispiel: 2 NaBr(aq) + CaCl2(aq) -> 2 NaCl(aq) + CaBr2(s)."},
+ // Fragenbank Theorie: id, Lernziel, Frage, Musterlösung, Schlüsselbegriffe, Hinweis 1, Hinweis 2
+ fragen: [
+  {id:"T01",lz:1,q:"Nenne die drei Bindungstypen und je ein Beispiel.",m:"Metallbindung (z. B. Eisen), Ionenbindung (z. B. NaCl), Elektronenpaarbindung (z. B. H2O).",k:["Metallbindung","Ionenbindung","Elektronenpaarbindung"],h1:"Es ist je ein Typ für Metalle, Salze und Moleküle.",h2:"Metallbindung, Ionenbindung und ... bindung (Elektronen paarweise geteilt)."},
+  {id:"T02",lz:1,q:"Welcher Bindungstyp liegt bei Kupfer, Kochsalz und Wasser vor? Begründe kurz.",m:"Kupfer: Metallbindung (nur Metallatome). Kochsalz: Ionenbindung (Metall + Nichtmetall). Wasser: Elektronenpaarbindung (nur Nichtmetalle).",k:["Metallbindung","Ionenbindung","Elektronenpaarbindung"],h1:"Schau, aus welchen Elementarten die Stoffe bestehen.",h2:"Metall + Nichtmetall bildet Ionen, Nichtmetalle untereinander teilen Elektronen."},
+  {id:"T03",lz:2,q:"Was sind Valenzelektronen?",m:"Die Elektronen der äussersten Schale. Sie bestimmen das Bindungsverhalten.",k:["äusserste Schale","Aussenelektronen"],h1:"Es geht um eine bestimmte Schale.",h2:"Die Elektronen ganz aussen im Schalenmodell."},
+  {id:"T04",lz:2,q:"Was ist ein Atomrumpf?",m:"Das Atom ohne seine Valenzelektronen (Kern plus innere Schalen). Er ist positiv geladen.",k:["ohne Valenzelektronen","Kern","positiv"],h1:"Denk an das Atom nach Abgabe der Valenzelektronen.",h2:"Kern und innere Schalen, die Gesamtladung ist positiv."},
+  {id:"T05",lz:3,q:"Wie ändert sich der Metallcharakter in einer Hauptgruppe und in einer Periode?",m:"In der Hauptgruppe nimmt er von oben nach unten zu, in der Periode von links nach rechts ab.",k:["oben nach unten","links nach rechts","zu","ab"],h1:"Es gibt je eine Richtung für Gruppe und Periode.",h2:"Unten im PSE sind die Metalle (z. B. Cs) metallischer als oben (Li)."},
+  {id:"T06",lz:3,q:"Begründe, warum Caesium metallischer ist als Lithium.",m:"Caesium hat mehr Schalen. Das Valenzelektron ist weiter vom Kern entfernt, schwächer gebunden und wird leichter abgegeben.",k:["mehr Schalen","weiter entfernt","leichter abgegeben"],h1:"Vergleiche die Anzahl Schalen.",h2:"Je weiter aussen das Valenzelektron, desto leichter wird es abgegeben."},
+  {id:"T07",lz:4,q:"Beschreibe, wie du das Elektronengasmodell zeichnen würdest.",m:"Regelmässig angeordnete positive Atomrümpfe, dazwischen frei bewegliche Valenzelektronen (Elektronengas), die den Zusammenhalt bewirken.",k:["Atomrümpfe","positiv","frei beweglich","Elektronengas"],h1:"Zwei Teilchenarten gehören in die Zeichnung.",h2:"Positive Rümpfe im Gitter und dazwischen bewegliche Elektronen."},
+  {id:"T08",lz:4,q:"Erkläre mit dem Elektronengasmodell, warum Metalle Strom leiten und verformbar sind.",m:"Die frei beweglichen Elektronen transportieren Ladung. Die Atomrümpfe lassen sich gegeneinander verschieben, ohne dass die Bindung bricht.",k:["frei beweglich","Ladung","verschieben","Atomrümpfe"],h1:"Überlege je Eigenschaft, welche Teilchen sich bewegen.",h2:"Strom: bewegliche Elektronen. Verformung: Rümpfe gleiten, das Elektronengas hält sie zusammen."},
+  {id:"T09",lz:5,q:"Was besagt die Edelgasregel?",m:"Atome erreichen durch Abgabe, Aufnahme oder gemeinsame Nutzung von Elektronen die stabile Edelgaskonfiguration (8 Valenzelektronen, bei He 2).",k:["Edelgaskonfiguration","Abgabe","Aufnahme","8 Valenzelektronen"],h1:"Es geht um die Elektronenzahl in der äussersten Schale.",h2:"Atome streben die Konfiguration des nächsten Edelgases an."},
+  {id:"T10",lz:5,q:"Beschreibe die Bildung von Natriumchlorid im Schalenmodell als Reaktion.",m:"Na gibt 1 Valenzelektron ab (Na → Na+ + e-), Cl nimmt 1 Elektron auf (Cl + e- → Cl-). Beide erreichen Edelgaskonfiguration.",k:["Elektron abgeben","Elektron aufnehmen","Na+","Cl-"],h1:"Was geschieht mit dem Valenzelektron von Natrium?",h2:"Na gibt ein Elektron ab, Cl nimmt es auf."},
+  {id:"T11",lz:6,q:"Wie ist ein Ionengitter aufgebaut?",m:"Regelmässige, dreidimensionale Anordnung von positiven und negativen Ionen, die sich durch Anziehung abwechseln.",k:["regelmässig","positive und negative Ionen","Anziehung"],h1:"Welche Teilchen ziehen sich an?",h2:"Positive und negative Ionen wechseln sich in drei Dimensionen ab."},
+  {id:"T12",lz:6,q:"Warum ist ein Salzkristall spröde?",m:"Verschiebt man Schichten, stehen gleich geladene Ionen nebeneinander. Die Abstossung spaltet den Kristall.",k:["verschieben","gleich geladen","Abstossung"],h1:"Was passiert, wenn man eine Gitterschicht verschiebt?",h2:"Gleiche Ladungen stossen sich ab."},
+  {id:"T13",lz:7,q:"Was ist eine Verhältnisformel?",m:"Sie gibt das kleinste ganzzahlige Verhältnis der Ionen im Salz an, z. B. CaCl2 (1 Ca2+ : 2 Cl-).",k:["kleinstes ganzzahliges Verhältnis","Ionen"],h1:"Sie sagt etwas über die Anzahl der Ionen.",h2:"Beispiel CaCl2: auf 1 Calcium-Ion kommen 2 Chlorid-Ionen."},
+  {id:"T14",lz:7,q:"Warum gibt es bei Salzen keine Molekülformel?",m:"Salze bestehen aus Ionengittern ohne einzelne Moleküle. Nur das Ionenverhältnis ist festgelegt.",k:["Ionengitter","keine Moleküle","Verhältnis"],h1:"Gibt es bei Salzen einzelne abgegrenzte Teilchen?",h2:"Das Gitter ist praktisch unendlich gross, nur das Verhältnis zählt."}],
+ // Fachlicher Teil des KI-System-Prompts
+ sys: "Du bist eine geduldige Chemielehrperson an einer Mittelschule in der Schweiz, Klassenstufe 11. Du antwortest immer auf Deutsch. Du begleitest die Repetition von Metallbindung und Ionenbindung. Lernziele: 1 drei Bindungstypen, 2 Valenzelektronen und Atomrumpf, 3 Metallcharakter im PSE, 4 Elektronengasmodell, 5 Edelgasregel, 6 Ionengitter, 7 Verhältnisformel, 8 Verhältnisformeln binärer Salze, 9 Auflösen von Salzen in Wasser, 10 Fällungsreaktionen. Modell: Metalle geben alle Valenzelektronen ab, Nichtmetalle nehmen Elektronen bis zur Edelgaskonfiguration auf. Ladungen: Hauptgruppe 1: 1+, 2: 2+, 3: 3+, 5: 3-, 6: 2-, 7: 1-. Hauptgruppe 4 und 8 sowie Halbmetalle werden nicht verwendet. Übergangsmetalle haben Wertigkeit 2, ausser eine römische Ziffer im Namen nennt eine andere (z. B. Ag(I), Fe(III)). Verhältnisformel: kleinstes ganzzahliges Verhältnis, Metall vorne, ohne Ladungen. Auflösen: Salz (s) -> Ionen (aq). Fällung: nur binäre Salze, Partnertausch, die genannte Löslichkeitsannahme konsequent verwenden, das unlösliche Produkt ist (s). Themenrahmen: nur Metallbindung, Ionenbindung, Verhältnisformeln, Auflösen von Salzen und Fällungsreaktionen; alles andere lehnst du freundlich ab."
+};
+
+/* ==================== PROGRAMMLOGIK ==================== */
+const $ = id => document.getElementById(id);
+const aiOn = /^https:\/\/\S+/.test(PROXY_URL);
+const R = ["","I","II","III"];
+const gcd = (a,b) => b ? gcd(b,a%b) : a;
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const mischen = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const ue = k => INHALT.ue.includes(k[0]) && k[0]!=="Zn"; // römische Ziffer möglich
+const S = {typ:0,task:null,hist:[],aiCount:0,fmt:{},stat:null};
+
+/* ---- Darstellung ---- */
+const f2h = f => f.replace(/(\d+)/g,"<sub>$1</sub>");
+const io = (el,c,sg) => el+"<sup>"+(c>1?c:"")+sg+"</sup>";
+function key2h(k){ const [f,st]=k.split("|"); const m=f.match(/^([A-Z][a-z]?)(\d*[+-])$/); return (m?m[1]+"<sup>"+m[2]+"</sup>":f2h(f))+"("+st+")"; }
+const seiteH = m => Object.keys(m).map(k=>(m[k]>1?m[k]+" ":"")+key2h(k)).join(" + ");
+const gleichH = e => seiteH(e.l)+" → "+seiteH(e.r);
+
+/* ---- Aufgabengenerator ---- */
+function salz(k,cc,a,rom){ const g=gcd(cc,a[2]),nk=a[2]/g,na=cc/g;
+ return {k,cc,a,nk,na,f:k[0]+(nk>1?nk:"")+a[0]+(na>1?na:""),nm:k[1]+(rom?"("+R[cc]+")-":"")+a[1].toLowerCase()}; }
+const alleSalze = () => { const r=[]; INHALT.kat.forEach(k=>k[2].forEach(cc=>INHALT.an.forEach(a=>r.push([k,cc,a])))); return r; };
+const ionKey = (el,c,sg) => el+(c>1?c:"")+sg;
+const Q = {}, U4 = new Set();
+function gen4(){
+ for(let i=0;i<300;i++){
+  const ks=mischen(INHALT.kat).slice(0,2), as=mischen(INHALT.an).slice(0,2), c1=rnd(ks[0][2]), c2=rnd(ks[1][2]);
+  const A=salz(ks[0],c1,as[0],ue(ks[0])||INHALT.ue.includes(ks[0][0])&&ks[0][0]!=="Zn"), B=salz(ks[1],c2,as[1],ue(ks[1]));
+  const P1=salz(ks[0],c1,as[1],ue(ks[0])), P2=salz(ks[1],c2,as[0],ue(ks[1])), unl=Math.random()<.5?0:1;
+  const key="4"+A.f+B.f+unl; if(U4.has(key)&&i<299) continue; U4.add(key);
+  let co=null;
+  for(let a=1;a<=6&&!co;a++)for(let b=1;b<=6&&!co;b++)for(let c=1;c<=6&&!co;c++)for(let d=1;d<=6;d++)
+   if(a*A.nk===c*P1.nk&&a*A.na===d*P2.na&&b*B.nk===d*P2.nk&&b*B.na===c*P1.na){co=[a,b,c,d];break;}
+  if(!co) continue;
+  return {typ:4,key,A,B,P1,P2,unl:unl?P2:P1,co,
+   exp:{l:{[A.f+"|aq"]:co[0],[B.f+"|aq"]:co[1]},r:{[P1.f+"|"+(unl?"aq":"s")]:co[2],[P2.f+"|"+(unl?"s":"aq")]:co[3]}}};
+ }
+ U4.clear(); return gen4();
+}
+function neu(typ){
+ if(typ===1){ if(!Q[1]||!Q[1].length) Q[1]=mischen(INHALT.fragen); const f=Q[1].pop(); return {typ:1,f,key:"1"+f.id}; }
+ if(typ===4) return gen4();
+ if(!Q[typ]||!Q[typ].length) Q[typ]=mischen(alleSalze());
+ const [k,cc,a]=Q[typ].pop();
+ const rom = typ===2 ? ue(k)&&(cc!==2||Math.random()<.5) : ue(k);
+ const s=salz(k,cc,a,rom), t={typ,s,key:typ+s.f};
+ if(typ===3) t.exp={l:{[s.f+"|s"]:1},r:{[ionKey(k[0],cc,"+")+"|aq"]:s.nk,[ionKey(a[0],a[2],"-")+"|aq"]:s.na}};
+ return t;
+}
+
+/* ---- Eingabeprüfung ---- */
+function asc(s){
+ return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>"^"+"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320).replace(/⁺/g,"+").replace(/⁻|−/g,"-");
+}
+function pruefe2(inp,t){
+ const s=asc(inp).replace(/[\s^]/g,""), f=t.s.f, sy=t.s;
+ if(s===f) return "ok";
+ if(s.toLowerCase()===f.toLowerCase()) return "gross";
+ const tk=[...s.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(x=>[x[1],+x[2]||1]);
+ if(tk.length===2&&tk[0][0]===sy.a[0]&&tk[1][0]===sy.k[0]) return "reihe";
+ if(tk.length===2&&tk[0][0]===sy.k[0]&&tk[1][0]===sy.a[0]){
+  const p=tk[0][1],q=tk[1][1];
+  if(p*sy.cc===q*sy.a[2]) return "kuerzen";
+  if(sy.k[2].some(v=>p*v===q*sy.a[2])) return "wert";
+  return "ausgl";
+ }
+ return "ladung";
+}
+function seite(s){
+ const m={}, teile=s.replace(/\((s|aq)\)/gi,x=>x.toLowerCase()+"|").split("|").filter(x=>x!=="");
+ if(!teile.length) return {err:"format"};
+ for(let p of teile){
+  p=p.replace(/^\+/,""); let x;
+  if((x=p.match(/^(\d*)([A-Z][a-z]?)\^?(\d*)([+-])\((s|aq)\)$/))){ const k=ionKey(x[2],+x[3]||1,x[4])+"|"+x[5]; m[k]=(m[k]||0)+(+x[1]||1); }
+  else if((x=p.match(/^(\d*)((?:[A-Z][a-z]?\d*)+)\((s|aq)\)$/))){ const k=x[2]+"|"+x[3]; m[k]=(m[k]||0)+(+x[1]||1); }
+  else return {err:p.includes("(")?"format":"zustand"};
+ }
+ return {m};
+}
+const proj=(m,f)=>{const r={};for(const k in m){const n=f(k);r[n]=(r[n]||0)+m[k];}return r;};
+const eqm=(a,b)=>{const x=Object.keys(a);return x.length===Object.keys(b).length&&x.every(k=>a[k]===b[k]);};
+const stp=k=>k.split("|")[0], lad=k=>stp(k).replace(/\d*[+-]$/,"");
+function pruefeGl(inp,e,typ){
+ const sp=asc(inp).replace(/\s/g,"").split(/->|→|=>/); if(sp.length!==2) return "format";
+ const a=seite(sp[0]), b=seite(sp[1]); if(a.err||b.err) return a.err||b.err;
+ const same=(f,coef)=>[[a.m,e.l],[b.m,e.r]].every(([x,y])=>{const p=proj(x,f),q=proj(y,f);if(!coef){for(const k in p)p[k]=1;for(const k in q)q[k]=1;}return eqm(p,q);});
+ if(same(k=>k,true)) return "ok";
+ if(same(stp,true)) return "zustand";
+ if(same(k=>k,false)) return "bilanz";
+ if(same(stp,false)) return "zustand";
+ if(typ===3&&same(lad,false)) return "ladung";
+ return typ===3 ? "bilanz" : "produkte";
+}
+
+/* ---- Lösung und Lösungsweg (per Code berechnet) ---- */
+function loesung(t){
+ if(t.typ===1) return {w:[],e:t.f.m,txt:true};
+ if(t.typ===2){ const s=t.s,l=s.cc*s.a[2]/gcd(s.cc,s.a[2]), u=INHALT.ue.includes(s.k[0]);
+  return {w:[
+   `${s.k[1]} ${u?"ist ein Übergangsmetall mit der Wertigkeit "+s.cc:"steht in Hauptgruppe "+s.cc} und gibt ${s.cc} Elektron${s.cc>1?"en":""} ab: ${io(s.k[0],s.cc,"+")}.`,
+   `${s.a[0]} steht in Hauptgruppe ${8-s.a[2]} und nimmt ${s.a[2]} Elektron${s.a[2]>1?"en":""} auf: ${io(s.a[0],s.a[2],"-")}.`,
+   `Kleinstes gemeinsames Vielfaches von ${s.cc} und ${s.a[2]} = ${l}.`,
+   `${s.nk} ${s.k[0]}-Ion${s.nk>1?"en":""} liefern insgesamt die Ladung ${l}+.`,
+   `${s.na} ${s.a[0]}-Ion${s.na>1?"en":""} liefern insgesamt die Ladung ${l}−.`],e:f2h(s.f)}; }
+ if(t.typ===3){ const s=t.s;
+  return {w:[`${s.nm} besteht aus ${io(s.k[0],s.cc,"+")}- und ${io(s.a[0],s.a[2],"-")}-Ionen (Formel ${f2h(s.f)}).`,
+   "Beim Auflösen trennt Wasser das Ionengitter, die Ionen liegen einzeln gelöst vor.",
+   `Auf ${s.nk} ${io(s.k[0],s.cc,"+")} kommen ${s.na} ${io(s.a[0],s.a[2],"-")}.`,
+   `Ladungsbilanz: ${s.nk*s.cc}+ und ${s.na} · (${s.a[2]}−) ergeben zusammen 0.`],e:gleichH(t.exp)}; }
+ const {A,B,P1,P2,unl,co}=t, el=x=>x.k[0], an=x=>x.a[0];
+ return {w:[
+  `Die Lösungen enthalten ${io(el(A),A.cc,"+")} und ${io(an(A),A.a[2],"-")} bzw. ${io(el(B),B.cc,"+")} und ${io(an(B),B.a[2],"-")}.`,
+  `Partnertausch: ${el(A)} verbindet sich mit ${an(B)} zu ${f2h(P1.f)}, ${el(B)} mit ${an(A)} zu ${f2h(P2.f)}.`,
+  `${unl.nm} gilt als unlöslich, also (s). Das andere Produkt bleibt gelöst, also (aq).`,
+  `Koeffizienten: ${co.join(", ")} (Reihenfolge ${f2h(A.f)}, ${f2h(B.f)}, ${f2h(P1.f)}, ${f2h(P2.f)}).`,
+  "Kontrolle: Die Atome und Ladungen stimmen auf beiden Seiten überein."],e:gleichH(t.exp)};
+}
+const konkret = t => t.typ===2 ? `Ionenladungen: ${io(t.s.k[0],t.s.cc,"+")} und ${io(t.s.a[0],t.s.a[2],"-")}.`
+ : t.typ===3 ? `Es entstehen ${t.s.nk} ${io(t.s.k[0],t.s.cc,"+")} und ${t.s.na} ${io(t.s.a[0],t.s.a[2],"-")}.`
+ : `Die Produkte sind ${t.P1.nm} und ${t.P2.nm}. Es fällt ${t.unl.nm} aus.`;
+function hinweisText(t,err){
+ const h=INHALT.hw["t"+t.typ]; let x=h[err]||h[INHALT.hw.g[t.typ]];
+ return x.replace("{m}",t.s?t.s.k[1]:"").replace("{n}",t.s?t.s.a[1]:"");
+}
+
+/* ---- Statistik ---- */
+function ladeStat(){ try{S.stat=JSON.parse(localStorage.getItem("bindungslehre_stat"));}catch(e){} 
+ if(!S.stat) S.stat={}; for(const k of ["all",1,2,3,4]) S.stat[k]=S.stat[k]||{n:0,r:0,f:0,s:0}; }
+function speichern(){ try{localStorage.setItem("bindungslehre_stat",JSON.stringify(S.stat));}catch(e){} }
+function zaehle(ok,selbst){ const t=S.task;
+ for(const k of ["all",t.typ]){ const o=S.stat[k]; if(!t.cnt) o.n++; ok?o.r++:o.f++; if(selbst) o.s++; }
+ t.cnt=1; speichern(); zeigeStat(); }
+function zeigeStat(){
+ const z=o=>{const a=o.r+o.f;return `Bearbeitet: ${o.n} · Richtig: ${o.r} · Falsch: ${o.f} · Erfolgsquote: ${a?Math.round(100*o.r/a):0} %`+(o.s?` (Selbstbewertung: ${o.s})`:"");};
+ $("stat").innerHTML="<b>Statistik</b><br>"+z(S.stat.all)+'<br><button id="bReset">Statistik zurücksetzen</button>';
+ $("bReset").onclick=()=>{ if(confirm("Statistik wirklich zurücksetzen?")){ for(const k of ["all",1,2,3,4]) S.stat[k]={n:0,r:0,f:0,s:0}; speichern(); zeigeStat(); } };
+}
+
+/* ---- Chat ---- */
+function msg(cls,txt,html,rolle){
+ const d=document.createElement("div"); d.className="m "+cls; if(html) d.innerHTML=txt; else d.textContent=txt;
+ $("chat").appendChild(d); $("chat").scrollTop=1e9;
+ S.hist.push({role:cls==="u"?"user":"assistant",content:d.textContent}); return d;
+}
+const fokus = () => $("inp").focus();
+function zeigeAufgabe(){
+ const t=S.task; if(t.typ>1) t.f=0; t.hl=0; t.err=null; t.done=false; $("bLoes").disabled=true;
+ let x;
+ if(t.typ===1) x=`Frage: ${t.f.q}`;
+ else if(t.typ===2) x=`Stelle die Verhältnisformel auf: ${t.s.nm}`;
+ else if(t.typ===3) x=`Schreibe die Reaktionsgleichung für das Auflösen von ${t.s.nm} in Wasser.`;
+ else x=`Zwei Salzlösungen werden zusammengegeben: ${t.A.nm} und ${t.B.nm}. Schreibe die Reaktionsgleichung der Fällung.\n${t.unl.nm} gilt in dieser Aufgabe als unlöslich.`;
+ if(t.typ>=3&&!S.fmt[t.typ]){ S.fmt[t.typ]=1; x+="\n"+INHALT.fmt[t.typ]; }
+ msg("t",x); fokus();
+}
+function weiter(){ S.task=neu(S.typ); zeigeAufgabe(); }
+function start(typ){
+ S.typ=typ; S.hist=[]; $("chat").innerHTML=""; $("start").hidden=true; $("uebung").hidden=false;
+ msg("t",INHALT.intro); weiter();
+}
+function lzTyp(){ const t=S.task; return t.typ===1?t.f.lz:t.typ+6; }
+function kurzTheorie(){ return INHALT.kt[lzTyp()]; }
+
+/* ---- KI-Tutor ---- */
+const clean = t => t.replace(/\*\*|\*|#{1,6} ?|`/g,"").trim();
+async function frageKI(user,extra){
+ const t=S.task; if(!aiOn){ msg("t","Der KI-Tutor ist inaktiv (keine gültige PROXY_URL). Kurztheorie: "+kurzTheorie()); return null; }
+ if(S.aiCount>=AI_MAX){ msg("t","Das Limit für KI-Anfragen dieser Sitzung ist erreicht. Kurztheorie: "+kurzTheorie()); return null; }
+ S.aiCount++;
+ const lsg=loesung(t), status=t.done?"abgeschlossen":"offen";
+ const aufg=document.querySelectorAll(".t")[document.querySelectorAll(".t").length-1]?.textContent||"";
+ const sys=INHALT.sys+" Regeln: Du-Form, Schweizer Rechtschreibung (ss statt ß), höchstens 90 Wörter, einfache Sprache, keine Formatierungszeichen. Arbeite sokratisch, stelle pro Nachricht nur eine Frage. Verrate die Lösung der aktuellen Aufgabe nur, wenn der Status abgeschlossen ist. Aktuelle Aufgabe: "+aufg+" Geheime Lösung: "+lsg.e.replace(/<[^>]+>/g,"")+" Status: "+status+".";
+ const messages=[{role:"system",content:sys},...S.hist.slice(-6),{role:"user",content:user}];
+ const d=msg("ai","🤖 Der KI-Tutor denkt nach …"); S.hist.pop();
+ try{
+  const r=await fetch(PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,max_tokens:400})});
+  if(!r.ok){ const b=await r.text().catch(()=>""); throw new Error("HTTP "+r.status+": "+b.slice(0,120)); }
+  const j=await r.json(); const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(!c||!c.trim()) throw new Error("leere Antwort");
+  d.remove(); return clean(c);
+ }catch(e){
+  d.remove(); msg("t",`Der Tutor ist gerade nicht erreichbar. (Technisch: ${e.message})\nKurztheorie: ${kurzTheorie()}`); return null;
+ }
+}
+function kiMsg(txt){ const d=msg("ai","🤖 "+txt); }
+
+/* ---- Antworten ---- */
+function falsch(t,err){
+ t.f++; t.err=err; $("bLoes").disabled=false;
+ if(t.typ===1){ msg("err","❌ Noch nicht richtig. Die Aufgabe bleibt offen."); msg("hint","💡 "+(t.f>1?t.f_h2||t.f.h2:t.f.h1)); return; }
+}
+async function antworten(){
+ const inp=$("inp").value.trim(); if(!inp||!S.task) return; const t=S.task; $("inp").value=""; msg("u",inp);
+ if(t.done){ msg("t","Diese Aufgabe ist abgeschlossen. Klicke auf «Überspringen / Nächste Aufgabe»."); return fokus(); }
+ if(t.typ===1) return antwortTheorie(inp);
+ const err = t.typ===2 ? pruefe2(inp,t) : pruefeGl(inp,t.exp,t.typ);
+ if(err==="ok"){ zaehle(true); t.done=true;
+  msg("ok","✅ Richtig: "+(loesung(t).e),true); return setTimeout(weiter,500); }
+ zaehle(false); t.f++; t.err=err; $("bLoes").disabled=false;
+ msg("err","❌ Noch nicht richtig");
+ msg("hint","💡 "+hinweisText(t,err)+(t.f>1?"\n"+konkret(t):""),t.f>1);
+ if(t.f>1) S.hist[S.hist.length-1].content=hinweisText(t,err);
+ fokus();
+}
+async function antwortTheorie(inp){
+ const t=S.task, f=t.f;
+ const bew=await frageKI(`Bewerte die Antwort der Lernenden. Beginne mit genau einer Zeile: richtig, teilweise richtig oder falsch. Danach kurzes Feedback ohne die vollständige Musterlösung (höchstens 60 Wörter).\nFrage: ${f.q}\nMusterlösung: ${f.m}\nSchlüsselbegriffe: ${f.k.join(", ")}\nAntwort der Lernenden: ${inp}`);
+ if(bew===null) return selbstBewertung();
+ const x=bew.toLowerCase().match(/^\W*(teilweise richtig|richtig|falsch)/);
+ if(!x){ kiMsg(bew); return selbstBewertung(); }
+ const rest=bew.slice(bew.indexOf(x[1])+x[1].length).replace(/^[\s.:,!-]+/,"");
+ if(rest) kiMsg(rest);
+ if(x[1]==="richtig"){ zaehle(true); t.done=true; msg("ok","✅ Richtig"); setTimeout(weiter,900); }
+ else { zaehle(false); t.fv=(t.fv||0)+1; $("bLoes").disabled=false; msg("err","❌ Noch nicht richtig ("+x[1]+")"); msg("hint","💡 "+(t.fv>1?f.h2:f.h1)); }
+ fokus();
+}
+function selbstBewertung(){
+ const t=S.task; msg("t","Musterlösung: "+t.f.m+"\nBewerte dich selbst:");
+ const row=document.createElement("div"); row.className="row";
+ [["Richtig",1],["Teilweise",0],["Noch nicht",0]].forEach(([n,ok])=>{
+  const b=document.createElement("button"); b.textContent=n;
+  b.onclick=()=>{ row.remove(); zaehle(!!ok,true); if(ok){ t.done=true; msg("ok","✅ Richtig (Selbstbewertung)"); setTimeout(weiter,600);} else { msg("err","❌ Noch nicht richtig (Selbstbewertung). Die Aufgabe bleibt offen."); $("bLoes").disabled=false; } fokus(); };
+  row.appendChild(b); });
+ $("chat").appendChild(row); $("chat").scrollTop=1e9;
+}
+
+/* ---- Schaltflächen ---- */
+$("bAnt").onclick=antworten;
+$("inp").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); antworten(); } });
+$("bHint").onclick=()=>{ const t=S.task; t.hl=(t.hl||0)+1; $("bLoes").disabled=false;
+ let x; if(t.typ===1) x=t.hl>1?t.f.h2:t.f.h1; else x=t.hl>1?konkret(t):hinweisText(t,t.err);
+ msg("hint","💡 "+x,t.typ>1&&t.hl>1); fokus(); };
+$("bLoes").onclick=()=>{ const t=S.task, l=loesung(t); t.done=true;
+ if(l.txt) msg("t","Lösung: "+l.e); else msg("t","<b>Lösungsweg</b><br>"+l.w.map((s,i)=>`Schritt ${i+1}: ${s}`).join("<br>")+"<br><b>Ergebnis: "+l.e+"</b>",true);
+ $("bLoes").disabled=true; fokus(); };
+$("bSkip").onclick=()=>{ weiter(); };
+$("bWechsel").onclick=()=>{ $("uebung").hidden=true; $("start").hidden=false; };
+$("bTheo").onclick=async()=>{ const t=S.task;
+ if(!aiOn){ msg("t","Kurztheorie: "+kurzTheorie()); return fokus(); }
+ const a=await frageKI("Erkläre mir die Theorie zur aktuellen Aufgabe (Lernziel "+lzTyp()+") kurz und verständlich, ohne die Lösung zu verraten."); if(a) kiMsg(a); fokus(); };
+$("bFrag").onclick=async()=>{ const q=$("inp").value.trim();
+ if(!q){ msg("t","Schreibe zuerst deine Frage ins Eingabefeld und klicke dann auf «Tutor fragen»."); return fokus(); }
+ $("inp").value=""; msg("u",q); const a=await frageKI(q); if(a) kiMsg(a); fokus(); };
+
+/* ---- Start und Selbsttest ---- */
+function selbsttest(){
+ const n={1:INHALT.fragen.length,2:alleSalze().length,3:alleSalze().length,4:0}, u=new Set();
+ for(let i=0;i<300;i++) u.add(gen4().key); n[4]=u.size; U4.clear();
+ for(const t in n) console.log(`Selbsttest Typ ${t}: ${n[t]} Aufgaben (Minimum ${INHALT.min[t]}) – ${n[t]>=INHALT.min[t]?"OK":"MINDESTANZAHL NICHT ERREICHT"}`);
+}
+(function init(){
+ $("titel").textContent=INHALT.titel; document.title=INHALT.titel;
+ if(LOGO_SRC) $("logo").src=LOGO_SRC; else $("logo").style.display="none";
+ $("status").textContent = aiOn ? "🤖 KI-Tutor ist aktiv" : "🤖 KI-Tutor ist inaktiv";
+ INHALT.typen.forEach((t,i)=>{ const b=document.createElement("button"); b.className="karte"; b.textContent=`${i+1} ${t[0]}`; b.onclick=()=>start(i+1); $("karten").appendChild(b); });
+ ladeStat(); zeigeStat(); selbsttest();
+})();
+</script></body></html>
