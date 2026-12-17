@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Säuren und Basen – Lernseite</title>
+<style>
+/* ============================================================================
+   2. BRANDING (CSS-Variablen und Gestaltung)
+   ============================================================================ */
+:root {
+  --dunkelblau: #2B2D50;
+  --blau: #5667A5;
+  --blau-hover: #45548c;
+  --hellblau: #759BCB;
+  --weiss: #FFFFFF;
+  --grau-bg: #F4F6FA;
+  --grau-rand: #D0D7E5;
+  --grau-text: #4A5168;
+
+  /* Rückmeldefarben (Kontrast >= 4.5:1) */
+  --gruen-bg: #E6F4EA;
+  --gruen-rand: #2E7D32;
+  --gruen-text: #1B5E20;
+
+  --rot-bg: #FCE8E6;
+  --rot-rand: #C62828;
+  --rot-text: #8E0000;
+
+  --gelb-bg: #FFF8E1;
+  --gelb-rand: #B26A00;
+  --gelb-text: #5D3700;
+
+  /* KI-Tutor-Darstellung (Orange mit dunkelblauem Text, Kontrast >= 4.5:1) */
+  --ki-bg: #FFE3C2;
+  --ki-rand: #D97706;
+  --ki-text: #2B2D50;
+
+  --radius: 10px;
+  --schatten: 0 2px 8px rgba(43, 45, 80, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--weiss);
+  color: var(--dunkelblau);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+/* Kopfzeile über volle Breite in Hellblau */
+.site-header {
+  width: 100%;
+  background-color: var(--hellblau);
+  border-bottom: 4px solid var(--dunkelblau);
+  padding: 14px 20px;
+}
+
+.header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.header-logo {
+  height: 90px;
+  width: auto;
+  display: block;
+}
+
+.header-title {
+  margin: 0;
+  color: var(--dunkelblau);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Hauptbereich */
+.container {
+  max-width: 920px;
+  margin: 20px auto 36px auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Moduswahl & KI-Status */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mode-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  appearance: none;
+  border: 2px solid var(--blau);
+  background-color: var(--weiss);
+  color: var(--dunkelblau);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: #EEF2FA;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--dunkelblau);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--blau);
+  color: var(--weiss);
+  border-color: var(--blau);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--blau-hover);
+  border-color: var(--blau-hover);
+}
+
+.btn-mode.active {
+  background-color: var(--dunkelblau);
+  border-color: var(--dunkelblau);
+  color: var(--weiss);
+}
+
+.btn-ki {
+  background-color: var(--ki-bg);
+  border-color: var(--ki-rand);
+  color: var(--ki-text);
+}
+
+.btn-ki:hover:not(:disabled) {
+  background-color: #FFD39E;
+}
+
+.btn-danger-outline {
+  border-color: var(--rot-rand);
+  color: var(--rot-text);
+  font-size: 0.85rem;
+  padding: 6px 10px;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: var(--rot-bg);
+}
+
+/* KI-Statusanzeige */
+.ki-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1.5px solid var(--grau-rand);
+  background-color: var(--grau-bg);
+  color: var(--dunkelblau);
+}
+
+.ki-status.active {
+  background-color: var(--ki-bg);
+  border-color: var(--ki-rand);
+  color: var(--ki-text);
+}
+
+/* Statistik-Leiste */
+.stats-card {
+  background-color: var(--grau-bg);
+  border: 1px solid var(--grau-rand);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stats-items {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.stat-item strong {
+  color: var(--dunkelblau);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chat-Bereich */
+.chat-panel {
+  border: 2px solid var(--dunkelblau);
+  border-radius: var(--radius);
+  background-color: var(--weiss);
+  box-shadow: var(--schatten);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-log {
+  height: 400px;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: #FAFBFD;
+}
+
+.msg {
+  max-width: 85%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.msg-header {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+  opacity: 0.88;
+}
+
+/* Tutor (Code) */
+.msg-tutor {
+  align-self: flex-start;
+  background-color: #EEF2FA;
+  border: 1px solid #C5D0E6;
+  color: var(--dunkelblau);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-tutor.correct {
+  background-color: var(--gruen-bg);
+  border-color: var(--gruen-rand);
+  color: var(--gruen-text);
+}
+
+.msg-tutor.wrong {
+  background-color: var(--rot-bg);
+  border-color: var(--rot-rand);
+  color: var(--rot-text);
+}
+
+.msg-tutor.hint {
+  background-color: var(--gelb-bg);
+  border-color: var(--gelb-rand);
+  color: var(--gelb-text);
+}
+
+.msg-tutor.task {
+  background-color: var(--weiss);
+  border: 2px solid var(--blau);
+  color: var(--dunkelblau);
+}
+
+/* Lernende/r */
+.msg-user {
+  align-self: flex-end;
+  background-color: var(--dunkelblau);
+  color: var(--weiss);
+  border-bottom-right-radius: 4px;
+}
+
+/* KI-Tutor (orange, dunkelblauer Text, Robotersymbol) */
+.msg-ki {
+  align-self: flex-start;
+  background-color: var(--ki-bg);
+  border: 1.5px solid var(--ki-rand);
+  color: var(--ki-text);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-ki-thinking {
+  align-self: flex-start;
+  background-color: var(--ki-bg);
+  border: 1.5px dashed var(--ki-rand);
+  color: var(--ki-text);
+  font-style: italic;
+}
+
+.task-formula {
+  display: inline-block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 4px;
+  color: var(--dunkelblau);
+}
+
+.step-list {
+  margin: 6px 0 0 0;
+  padding-left: 18px;
+}
+
+.step-list li {
+  margin-bottom: 3px;
+}
+
+/* Steuerungsbereich unter dem Chat */
+.controls-area {
+  border-top: 1px solid var(--grau-rand);
+  background-color: var(--weiss);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.answer-input {
+  flex: 1 1 260px;
+  padding: 10px 12px;
+  border: 2px solid var(--blau);
+  border-radius: 8px;
+  font-size: 1rem;
+  color: var(--dunkelblau);
+  background-color: var(--weiss);
+}
+
+.answer-input:focus {
+  outline: 3px solid rgba(86, 103, 165, 0.25);
+  border-color: var(--dunkelblau);
+}
+
+.live-preview {
+  min-height: 24px;
+  font-size: 0.94rem;
+  color: var(--grau-text);
+  padding: 2px 4px;
+}
+
+.live-preview strong {
+  color: var(--dunkelblau);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .header-logo {
+    height: 70px;
+  }
+  .header-title {
+    font-size: 1.55rem;
+  }
+  .chat-log {
+    height: 360px;
+  }
+  .msg {
+    max-width: 94%;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <img id="site-logo" class="header-logo" alt="Logo Kantonsschule Glarus Chemie">
+    <h1 id="site-title" class="header-title"></h1>
+  </div>
+</header>
+
+<main class="container">
+  <div class="top-bar">
+    <div id="mode-buttons" class="mode-buttons" role="group" aria-label="Übungsmodus"></div>
+    <div id="ki-status" class="ki-status" aria-live="polite"></div>
+  </div>
+
+  <section class="stats-card" aria-label="Lernstatistik">
+    <div class="stats-items">
+      <div class="stat-item">Bearbeitete Aufgaben: <strong id="stat-tasks">0</strong></div>
+      <div class="stat-item">Richtig: <strong id="stat-correct">0</strong></div>
+      <div class="stat-item">Falsch: <strong id="stat-wrong">0</strong></div>
+      <div class="stat-item">Erfolgsquote: <strong id="stat-rate">0 %</strong></div>
+    </div>
+    <button type="button" id="btn-reset-stats" class="btn btn-danger-outline">Statistik zurücksetzen</button>
+  </section>
+
+  <section class="chat-panel" aria-label="Lerndialog">
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+    <div class="controls-area">
+      <div class="action-buttons">
+        <button type="button" id="btn-hint" class="btn">Hinweis</button>
+        <button type="button" id="btn-solution" class="btn" disabled>Lösung anzeigen</button>
+        <button type="button" id="btn-theory" class="btn">Theorie erklären</button>
+        <button type="button" id="btn-next" class="btn">Überspringen / Nächste Aufgabe</button>
+      </div>
+
+      <div class="input-row">
+        <input
+          type="text"
+          id="answer-input"
+          class="answer-input"
+          placeholder="Antwort oder Frage eingeben..."
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+        <button type="button" id="btn-submit" class="btn btn-primary">Antworten</button>
+        <button type="button" id="btn-ask-ai" class="btn btn-ki">Tutor fragen</button>
+      </div>
+
+      <div id="live-preview" class="live-preview" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============================================================================
+   1. KONFIGURATION
+   ============================================================================ */
+const PROXY_URL = "https://schuleapi.stefan-gander.workers.dev";
+const LOGO_SRC  = "dateien/LogoChemie.png";
+const AI_MAX    = 80;
+
+/* ============================================================================
+   3. INHALT (themenabhängiges Datenobjekt aus Teil 2)
+   ============================================================================ */
+const INHALT = {
+  seitentitel: "Säuren und Basen",
+  storageKey: "statistik_saeuren_basen",
+  themenrahmen: "Namen und Formeln von Säuren, Hydroxiden und Salzen, Ionen, Lösungsgleichungen nach Arrhenius. Alles andere wird freundlich abgelehnt.",
+  begruessung: "Willkommen zur Lernseite «Säuren und Basen». Wähle oben einen Übungsmodus. Gib deine Antwort direkt unten ein und bestätige mit Enter. Mit «Hinweis» erhältst du Hilfe, nach einem Fehlversuch oder Hinweis kannst du die Lösung anzeigen lassen. Bei Fragen oder für Erklärungen klicke auf «Tutor fragen» oder «Theorie erklären».",
+
+  modi: [
+    { id: "saeuren_basen", label: "Säuren und Basen", mindestanzahl: 48 },
+    { id: "salze", label: "Salze", mindestanzahl: 300 },
+    { id: "gleichungen", label: "Lösungsgleichungen", mindestanzahl: 24 }
+  ],
+
+  saeuren: [
+    {
+      formel: "HF", name: "Fluorwasserstoff", zusaetzlich: ["Flusssäure"],
+      anionFormel: "F-", anionUnicode: "F⁻", anionName: "fluorid",
+      anionStamm: "F", anionLadung: 1, hAnzahl: 1, mehratomig: false
+    },
+    {
+      formel: "HCl", name: "Chlorwasserstoff", zusaetzlich: ["Salzsäure"],
+      anionFormel: "Cl-", anionUnicode: "Cl⁻", anionName: "chlorid",
+      anionStamm: "Cl", anionLadung: 1, hAnzahl: 1, mehratomig: false
+    },
+    {
+      formel: "HBr", name: "Bromwasserstoff", zusaetzlich: ["Bromwasserstoffsäure"],
+      anionFormel: "Br-", anionUnicode: "Br⁻", anionName: "bromid",
+      anionStamm: "Br", anionLadung: 1, hAnzahl: 1, mehratomig: false
+    },
+    {
+      formel: "HI", name: "Iodwasserstoff", zusaetzlich: ["Iodwasserstoffsäure"],
+      anionFormel: "I-", anionUnicode: "I⁻", anionName: "iodid",
+      anionStamm: "I", anionLadung: 1, hAnzahl: 1, mehratomig: false
+    },
+    {
+      formel: "H2CO3", name: "Kohlensäure", zusaetzlich: [],
+      anionFormel: "CO3^2-", anionUnicode: "CO₃²⁻", anionName: "carbonat",
+      anionStamm: "CO3", anionLadung: 2, hAnzahl: 2, mehratomig: true
+    },
+    {
+      formel: "H2SiO3", name: "Kieselsäure", zusaetzlich: [],
+      anionFormel: "SiO3^2-", anionUnicode: "SiO₃²⁻", anionName: "silicat",
+      anionAltNamen: ["silikat"],
+      anionStamm: "SiO3", anionLadung: 2, hAnzahl: 2, mehratomig: true
+    },
+    {
+      formel: "HNO3", name: "Salpetersäure", zusaetzlich: [],
+      anionFormel: "NO3-", anionUnicode: "NO₃⁻", anionName: "nitrat",
+      anionStamm: "NO3", anionLadung: 1, hAnzahl: 1, mehratomig: true
+    },
+    {
+      formel: "H3PO4", name: "Phosphorsäure", zusaetzlich: [],
+      anionFormel: "PO4^3-", anionUnicode: "PO₄³⁻", anionName: "phosphat",
+      anionStamm: "PO4", anionLadung: 3, hAnzahl: 3, mehratomig: true
+    },
+    {
+      formel: "H2SO4", name: "Schwefelsäure", zusaetzlich: [],
+      anionFormel: "SO4^2-", anionUnicode: "SO₄²⁻", anionName: "sulfat",
+      anionStamm: "SO4", anionLadung: 2, hAnzahl: 2, mehratomig: true
+    },
+    {
+      formel: "HClO3", name: "Chlorsäure", zusaetzlich: [],
+      anionFormel: "ClO3-", anionUnicode: "ClO₃⁻", anionName: "chlorat",
+      anionStamm: "ClO3", anionLadung: 1, hAnzahl: 1, mehratomig: true
+    },
+    {
+      formel: "HBrO3", name: "Bromsäure", zusaetzlich: [],
+      anionFormel: "BrO3-", anionUnicode: "BrO₃⁻", anionName: "bromat",
+      anionStamm: "BrO3", anionLadung: 1, hAnzahl: 1, mehratomig: true
+    },
+    {
+      formel: "HIO3", name: "Iodsäure", zusaetzlich: [],
+      anionFormel: "IO3-", anionUnicode: "IO₃⁻", anionName: "iodat",
+      anionStamm: "IO3", anionLadung: 1, hAnzahl: 1, mehratomig: true
+    },
+    {
+      formel: "CH3COOH", name: "Essigsäure", zusaetzlich: [],
+      anionFormel: "CH3COO-", anionUnicode: "CH₃COO⁻", anionName: "acetat",
+      anionStamm: "CH3COO", anionLadung: 1, hAnzahl: 1, mehratomig: true,
+      istAcetat: true
+    }
+  ],
+
+  kationen: [
+    { symbol: "Li", ladung: 1, basisName: "Lithium", name: "Lithium", typ: "hauptgruppe", zifferPflicht: false, zifferOptional: false },
+    { symbol: "Na", ladung: 1, basisName: "Natrium", name: "Natrium", typ: "hauptgruppe", zifferPflicht: false, zifferOptional: false },
+    { symbol: "K",  ladung: 1, basisName: "Kalium", name: "Kalium", typ: "hauptgruppe", zifferPflicht: false, zifferOptional: false },
+    { symbol: "Mg", ladung: 2, basisName: "Magnesium", name: "Magnesium", typ: "hauptgruppe", zifferPflicht: false, zifferOptional: false },
+    { symbol: "Ca", ladung: 2, basisName: "Calcium", name: "Calcium", typ: "hauptgruppe", zifferPflicht: false, zifferOptional: false },
+    { symbol: "Ba", ladung: 2, basisName: "Barium", name: "Barium", typ: "hauptgruppe", zifferPflicht: false, zifferOptional: false },
+    { symbol: "Al", ladung: 3, basisName: "Aluminium", name: "Aluminium", typ: "hauptgruppe", zifferPflicht: false, zifferOptional: false },
+    { symbol: "Zn", ladung: 2, basisName: "Zink", name: "Zink", typ: "zink", zifferPflicht: false, zifferOptional: false },
+    { symbol: "Fe", ladung: 2, basisName: "Eisen", name: "Eisen(II)", roemisch: "II", typ: "uebergang", zifferPflicht: false, zifferOptional: true },
+    { symbol: "Fe", ladung: 3, basisName: "Eisen", name: "Eisen(III)", roemisch: "III", typ: "uebergang", zifferPflicht: true, zifferOptional: false },
+    { symbol: "Cu", ladung: 1, basisName: "Kupfer", name: "Kupfer(I)", roemisch: "I", typ: "uebergang", zifferPflicht: true, zifferOptional: false },
+    { symbol: "Cu", ladung: 2, basisName: "Kupfer", name: "Kupfer(II)", roemisch: "II", typ: "uebergang", zifferPflicht: false, zifferOptional: true },
+    { symbol: "Ag", ladung: 1, basisName: "Silber", name: "Silber(I)", roemisch: "I", typ: "uebergang", zifferPflicht: true, zifferOptional: false }
+  ],
+
+  hydroxidAnion: {
+    anionFormel: "OH-", anionUnicode: "OH⁻", anionName: "hydroxid",
+    anionStamm: "OH", anionLadung: 1, mehratomig: true
+  },
+
+  keineHydroxideMit: ["Ag+", "Cu+"],
+  ausgeschlosseneSalze: ["FeI3", "CuI2", "Fe2(CO3)3", "Al2(CO3)3"],
+  cu1ErlaubteAnionen: ["Cl-", "Br-", "I-"],
+
+  hinweise: {
+    anion_oder_saeure: [
+      "Welche Säure gehört zu diesem Anion?",
+      "Schau dir die zugehörige Säure genau an und leite daraus den Namen bzw. die Formel ab."
+    ],
+    ladung: [
+      "Welche Ladung trägt {ION}?",
+      "Überlege, wie viele H⁺ die zugehörige Säure abgeben kann (bzw. bei Kationen: Hauptgruppe oder römische Ziffer)."
+    ],
+    indizes: [
+      "Die Summe der Ladungen muss null sein.",
+      "Bestimme das kgV der beiden Ladungen."
+    ],
+    klammer: [
+      "Ein mehratomiges Ion kommt mehrfach vor. Was fehlt?",
+      "Setze das ganze Anion in Klammern, der Index steht dahinter."
+    ],
+    roemisch: [
+      "Welche Ladung hat das Metall-Ion hier?",
+      "Rechne von der Ladung der Anionen zurück."
+    ],
+    koeffizient: [
+      "Zähle die Atome links und rechts.",
+      "Wie viele H⁺ bzw. OH⁻ entstehen aus einer Formeleinheit?"
+    ],
+    aq: [
+      "In welchem Zustand liegen die Ionen in der Lösung vor?",
+      "Hänge an jedes Produkt (aq) an."
+    ],
+    pfeil: [
+      "Schreibe die ganze Gleichung mit Pfeil (->).",
+      "Aufbau: Edukt -> Ion (aq) + Ion (aq)"
+    ],
+    standard: [
+      "Prüfe Schreibweise und Gross-/Kleinschreibung.",
+      "Prüfe Schreibweise und Gross-/Kleinschreibung."
+    ]
+  },
+
+  kurztheorie: {
+    saeuren: "Säuren sind nach Arrhenius Stoffe, die in Wasser H⁺-Ionen abgeben. Das verbleibende Teilchen ist das Säurerest-Anion (z. B. Cl⁻ aus HCl oder SO₄²⁻ aus H₂SO₄). Die Ladung des Anions entspricht der Anzahl der H⁺-Ionen, die die Säure abgibt. Die Säuren ohne Sauerstoff enden als Anion auf «-id», die meisten Sauerstoffsäuren auf «-at».",
+    hydroxide: "Hydroxide (Basen nach Arrhenius) bestehen aus einem Metall-Kation und dem Hydroxid-Anion OH⁻. In der Formel wird OH bei mehrfachem Vorkommen in Klammern gesetzt, z. B. Ca(OH)₂ oder Al(OH)₃. Bei Übergangsmetallen wird die Wertigkeit in römischen Ziffern angegeben, wenn sie nicht II ist (z. B. Eisen(III)-hydroxid). In dieser Übung werden keine Hydroxide mit Ag⁺ oder Cu⁺ verwendet.",
+    salze: "Salze sind aus Metall-Kationen und Säurerest-Anionen aufgebaut und nach aussen elektrisch neutral. Um die Formel zu finden, bestimmt man das kleinste gemeinsame Vielfache (kgV) der Ladungen von Kation und Anion. Mehratomige Ionen stehen in Klammern, wenn sie mehrfach vorkommen (z. B. Al₂(SO₄)₃). Bei Übergangsmetallen muss die römische Ziffer angegeben werden, wenn die Wertigkeit nicht II ist (Eisen(III), Kupfer(I), Silber(I)); bei II ist sie freiwillig, Zink und Hauptgruppenmetalle erhalten nie eine Ziffer.",
+    gleichungen: "Bei Lösungsgleichungen nach Arrhenius wird H₂O über dem Pfeil gedacht (beim Tippen reicht «->» oder «→»). Das Edukt steht ohne Aggregatzustand links, jedes gebildete Ion steht mit (aq) rechts. Alle Säuren und Hydroxide dissoziieren hier vollständig und in einem Schritt. Säuren geben H⁺ (aq) ab (Essigsäure CH₃COOH gibt genau ein H⁺ ab), Hydroxide geben OH⁻ (aq) ab."
+  },
+
+  kiFachKontext: `Fachliche Regeln (verbindlich, nichts korrigieren):
+- Säuren nach Arrhenius geben in Wasser H+ (nicht H3O+) ab. CH3COOH gibt genau ein H+ ab.
+- Alle Säuren und Basen dissoziieren vollständig und in einem Schritt (Löslichkeit spielt keine Rolle).
+- Säuren & Anionen: HF (Fluorwasserstoff/Flusssäure, F-), HCl (Chlorwasserstoff/Salzsäure, Cl-), HBr (Bromwasserstoff, Br-), HI (Iodwasserstoff, I-), H2CO3 (Kohlensäure, CO3^2-), H2SiO3 (Kieselsäure, SiO3^2-, silicat/silikat), HNO3 (Salpetersäure, NO3-), H3PO4 (Phosphorsäure, PO4^3-), H2SO4 (Schwefelsäure, SO4^2-), HClO3 (Chlorsäure, ClO3-), HBrO3 (Bromsäure, BrO3-), HIO3 (Iodsäure, IO3-), CH3COOH (Essigsäure, CH3COO-).
+- Kationen: Li+, Na+, K+, Mg2+, Ca2+, Ba2+, Al3+, Zn2+ (nie römische Ziffer); Fe2+, Cu2+ (römische Ziffer II freiwillig); Fe3+, Cu+, Ag+ (römische Ziffer Pflicht: Eisen(III), Kupfer(I), Silber(I)).
+- Hydroxide: LiOH, NaOH, KOH, Mg(OH)2, Ca(OH)2, Ba(OH)2, Al(OH)3, Zn(OH)2, Fe(OH)2, Fe(OH)3, Cu(OH)2 (keine mit Ag+ oder Cu+).
+- Salze: Kombinationen ohne FeI3, CuI2, Fe2(CO3)3, Al2(CO3)3; Cu+ nur mit Cl-, Br-, I-. Keine Hydrogensalze.
+- Lösungsgleichungen: Edukt ohne Aggregatzustand, Pfeil mit H2O, jedes Produkt mit (aq).`
+};
+
+/* ============================================================================
+   4. PROGRAMMLOGIK
+   ============================================================================ */
+(() => {
+  "use strict";
+
+  // DOM-Elemente
+  const elLogo = document.getElementById("site-logo");
+  const elTitle = document.getElementById("site-title");
+  const elModeButtons = document.getElementById("mode-buttons");
+  const elKiStatus = document.getElementById("ki-status");
+  const elStatTasks = document.getElementById("stat-tasks");
+  const elStatCorrect = document.getElementById("stat-correct");
+  const elStatWrong = document.getElementById("stat-wrong");
+  const elStatRate = document.getElementById("stat-rate");
+  const elResetStats = document.getElementById("btn-reset-stats");
+  const elChatLog = document.getElementById("chat-log");
+  const elBtnHint = document.getElementById("btn-hint");
+  const elBtnSolution = document.getElementById("btn-solution");
+  const elBtnTheory = document.getElementById("btn-theory");
+  const elBtnNext = document.getElementById("btn-next");
+  const elInput = document.getElementById("answer-input");
+  const elBtnSubmit = document.getElementById("btn-submit");
+  const elBtnAskAi = document.getElementById("btn-ask-ai");
+  const elPreview = document.getElementById("live-preview");
+
+  // Zustand
+  let aktuellerModus = INHALT.modi[0].id;
+  let pools = {};
+  let poolIndex = {};
+  let aktuelleAufgabe = null;
+  let fehlversuche = 0;
+  let hinweisGeklickt = false;
+  let aufgabeGezaehlt = false;
+  let aufgabeAbgeschlossen = false;
+  let kiAnfragen = 0;
+  let chatVerlauf = []; // für KI-Kontext (letzte 6 Nachrichten)
+  let statistik = { bearbeitet: 0, richtig: 0, falsch: 0 };
+
+  const SUB_MAP = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9" };
+  const SUP_MAP = { "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-" };
+  const TO_SUB = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉" };
+  const TO_SUP = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻" };
+
+  // Hilfsfunktionen für Mathematik und Formatierung
+  function ggt(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b !== 0) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  function kgv(a, b) {
+    return Math.abs(a * b) / ggt(a, b);
+  }
+
+  function toSub(str) {
+    return String(str).replace(/\d/g, d => TO_SUB[d] || d);
+  }
+
+  function toSup(str) {
+    return String(str).replace(/[\d+\-]/g, c => TO_SUP[c] || c);
+  }
+
+  function formatFormelUnicode(ascii) {
+    return String(ascii).replace(/([A-Za-z)])(\d+)/g, (_, p1, p2) => p1 + toSub(p2));
+  }
+
+  function formatIonUnicode(symbol, ladung, vorzeichen) {
+    const base = formatFormelUnicode(symbol);
+    const lStr = ladung === 1 ? "" : String(ladung);
+    return base + toSup(lStr + vorzeichen);
+  }
+
+  function unicodeZuAscii(str) {
+    let out = String(str);
+    out = out.replace(/[₀-₉]/g, c => SUB_MAP[c] || c);
+    // Hochgestellte Ziffern + Vorzeichen in ^... überführen
+    out = out.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻])/g, match => {
+      const ascii = match.split("").map(c => SUP_MAP[c] || c).join("");
+      return "^" + ascii;
+    });
+    return out;
+  }
+
+  function baueSalzFormel(kation, anion) {
+    const l = kgv(kation.ladung, anion.anionLadung);
+    const nKat = l / kation.ladung;
+    const nAn = l / anion.anionLadung;
+
+    const katTeil = kation.symbol + (nKat > 1 ? String(nKat) : "");
+    let anTeil;
+    if (nAn > 1 && anion.mehratomig) {
+      anTeil = "(" + anion.anionStamm + ")" + String(nAn);
+    } else {
+      anTeil = anion.anionStamm + (nAn > 1 ? String(nAn) : "");
+    }
+    const ascii = katTeil + anTeil;
+    const altAscii = [];
+    if (anion.istAcetat) {
+      altAscii.push(anTeil + katTeil);
+    }
+    return { ascii, altAscii, nKat, nAn, l };
+  }
+
+  function baueSalzName(kation, anion) {
+    const bindestrich = kation.name.endsWith(")") ? "-" : "";
+    return kation.name + bindestrich + anion.anionName;
+  }
+
+  function mischen(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function istGueltigeProxyUrl(url) {
+    if (typeof url !== "string") return false;
+    const trimmed = url.trim();
+    if (!trimmed.startsWith("https://")) return false;
+    try {
+      const u = new URL(trimmed);
+      return u.protocol === "https:" && Boolean(u.hostname);
+    } catch {
+      return false;
+    }
+  }
+
+  // Normalisierung für Namen
+  function normalisiereName(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/ä/g, "ae")
+      .replace(/ö/g, "oe")
+      .replace(/ü/g, "ue")
+      .replace(/ß/g, "ss")
+      .replace(/[\s\-–—_]+/g, "")
+      .trim();
+  }
+
+  // Normalisierung für Formeln
+  function normalisiereFormel(s) {
+    return unicodeZuAscii(String(s || ""))
+      .replace(/\s+/g, "")
+      .replace(/\^/g, "")
+      .trim();
+  }
+
+  // =========================================================================
+  // AUFGABENGENERATOR (aus INHALT)
+  // =========================================================================
+  function generiereAlleAufgaben(modusId) {
+    const aufgaben = [];
+    const seen = new Set();
+
+    function add(task) {
+      if (!seen.has(task.key)) {
+        seen.add(task.key);
+        aufgaben.push(task);
+      }
+    }
+
+    const hydroxideListe = [];
+    INHALT.kationen.forEach(kat => {
+      const katIonStr = kat.symbol + (kat.ladung === 1 ? "+" : kat.ladung + "+");
+      if (INHALT.keineHydroxideMit.includes(katIonStr)) return;
+      const f = baueSalzFormel(kat, INHALT.hydroxidAnion);
+      const name = baueSalzName(kat, INHALT.hydroxidAnion);
+      hydroxideListe.push({ kation: kat, anion: INHALT.hydroxidAnion, ...f, name });
+    });
+
+    if (modusId === "saeuren_basen") {
+      // Klasse A: Säuren
+      INHALT.saeuren.forEach(s => {
+        const akzeptierteNamen = [s.name, ...(s.zusaetzlich || [])];
+        add({
+          key: `saeuren_basen|${s.formel}|name_zu_formel`,
+          modus: "saeuren_basen",
+          klasse: "saeure",
+          richtung: "name_zu_formel",
+          eingabeTyp: "formel",
+          frageText: "Gib die Formel an:",
+          anzeige: s.name,
+          akzeptiert: [s.formel],
+          loesungAnzeige: formatFormelUnicode(s.formel),
+          meta: { saeure: s },
+          schritte: [
+            `Name der Säure: ${s.name}.`,
+            `Zugehöriges Anion: ${s.anionUnicode} (${s.anionName}).`,
+            `Die Säure trägt ${s.hAnzahl} H⁺-Ion${s.hAnzahl > 1 ? "en" : ""}.`,
+            `Ergebnis: ${formatFormelUnicode(s.formel)}`
+          ]
+        });
+        add({
+          key: `saeuren_basen|${s.formel}|formel_zu_name`,
+          modus: "saeuren_basen",
+          klasse: "saeure",
+          richtung: "formel_zu_name",
+          eingabeTyp: "name",
+          frageText: "Gib den Namen an:",
+          anzeige: formatFormelUnicode(s.formel),
+          akzeptiert: akzeptierteNamen,
+          loesungAnzeige: akzeptierteNamen.join(" oder "),
+          meta: { saeure: s },
+          schritte: [
+            `Formel: ${formatFormelUnicode(s.formel)}.`,
+            `Anion: ${s.anionUnicode} (Name im Salz: ${s.anionName}).`,
+            `Name der Säure: ${akzeptierteNamen.join(" bzw. ")}.`
+          ]
+        });
+      });
+
+      // Klasse B: Hydroxide
+      hydroxideListe.forEach(h => {
+        const altNamen = [];
+        if (h.kation.zifferOptional) {
+          altNamen.push(h.kation.basisName + h.anion.anionName);
+        }
+        const katU = formatIonUnicode(h.kation.symbol, h.kation.ladung, "+");
+        const schritteNF = [
+          `Schritt 1: Kation ${katU} (${h.kation.name}).`,
+          `Schritt 2: Anion OH⁻ (Hydroxid).`,
+          `Schritt 3: kgV der Ladungen = ${h.l}.`,
+          `Schritt 4: ${h.nKat} ${katU} (${h.l}+) und ${h.nAn} OH⁻ (${h.l}−).`,
+          `Ergebnis: ${formatFormelUnicode(h.ascii)}`
+        ];
+        const schritteFN = [
+          `Schritt 1: Formel ${formatFormelUnicode(h.ascii)} zerlegen.`,
+          `Schritt 2: Anion ist OH⁻ (Hydroxid), Kation ist ${katU} (${h.kation.name}).`,
+          `Ergebnis: ${h.name}${altNamen.length ? " (auch " + altNamen[0] + ")" : ""}`
+        ];
+        add({
+          key: `saeuren_basen|${h.ascii}|name_zu_formel`,
+          modus: "saeuren_basen",
+          klasse: "hydroxid",
+          richtung: "name_zu_formel",
+          eingabeTyp: "formel",
+          frageText: "Gib die Formel an:",
+          anzeige: h.name,
+          akzeptiert: [h.ascii],
+          loesungAnzeige: formatFormelUnicode(h.ascii),
+          meta: { verbindung: h },
+          schritte: schritteNF
+        });
+        add({
+          key: `saeuren_basen|${h.ascii}|formel_zu_name`,
+          modus: "saeuren_basen",
+          klasse: "hydroxid",
+          richtung: "formel_zu_name",
+          eingabeTyp: "name",
+          frageText: "Gib den Namen an:",
+          anzeige: formatFormelUnicode(h.ascii),
+          akzeptiert: [h.name, ...altNamen],
+          loesungAnzeige: h.name,
+          meta: { verbindung: h },
+          schritte: schritteFN
+        });
+      });
+    }
+
+    if (modusId === "salze") {
+      INHALT.kationen.forEach(kat => {
+        INHALT.saeuren.forEach(s => {
+          // Cu+ nur mit Cl-, Br-, I-
+          if (kat.symbol === "Cu" && kat.ladung === 1 && !INHALT.cu1ErlaubteAnionen.includes(s.anionFormel)) {
+            return;
+          }
+          const f = baueSalzFormel(kat, s);
+          if (INHALT.ausgeschlosseneSalze.includes(f.ascii)) {
+            return;
+          }
+          const name = baueSalzName(kat, s);
+          const altNamen = [];
+          if (kat.zifferOptional) {
+            altNamen.push(kat.basisName + s.anionName);
+          }
+          if (s.anionAltNamen) {
+            s.anionAltNamen.forEach(alt => {
+              const b = kat.name.endsWith(")") ? "-" : "";
+              altNamen.push(kat.name + b + alt);
+              if (kat.zifferOptional) altNamen.push(kat.basisName + alt);
+            });
+          }
+          const katU = formatIonUnicode(kat.symbol, kat.ladung, "+");
+          add({
+            key: `salze|${f.ascii}|name_zu_formel`,
+            modus: "salze",
+            klasse: "salz",
+            richtung: "name_zu_formel",
+            eingabeTyp: "formel",
+            frageText: "Gib die Formel an:",
+            anzeige: name,
+            akzeptiert: [f.ascii, ...f.altAscii],
+            loesungAnzeige: formatFormelUnicode(f.ascii),
+            meta: { kation: kat, saeure: s, verbindung: f },
+            schritte: [
+              `Schritt 1: Kation ${katU}.`,
+              `Schritt 2: Anion ${s.anionUnicode} (aus ${s.name}).`,
+              `Schritt 3: kgV der Ladungen = ${f.l}.`,
+              `Schritt 4: ${f.nKat} ${katU} (${f.l}+) und ${f.nAn} ${s.anionUnicode} (${f.l}−).`,
+              `Ergebnis: ${formatFormelUnicode(f.ascii)}`
+            ]
+          });
+          add({
+            key: `salze|${f.ascii}|formel_zu_name`,
+            modus: "salze",
+            klasse: "salz",
+            richtung: "formel_zu_name",
+            eingabeTyp: "name",
+            frageText: "Gib den Namen an:",
+            anzeige: formatFormelUnicode(f.ascii),
+            akzeptiert: [name, ...altNamen],
+            loesungAnzeige: name,
+            meta: { kation: kat, saeure: s, verbindung: f },
+            schritte: [
+              `Schritt 1: Formel ${formatFormelUnicode(f.ascii)} in Ionen zerlegen.`,
+              `Schritt 2: ${f.nAn} × ${s.anionUnicode} (${s.anionName}, aus ${s.name}) ergeben insgesamt ${f.l}−.`,
+              `Schritt 3: ${f.nKat} Metall-Ion${f.nKat > 1 ? "en" : ""} müssen ${f.l}+ ausgleichen → ${katU} (${kat.name}).`,
+              `Ergebnis: ${name}`
+            ]
+          });
+        });
+      });
+    }
+
+    if (modusId === "gleichungen") {
+      // Säuren
+      INHALT.saeuren.forEach(s => {
+        const koeffH = s.hAnzahl === 1 ? "" : s.hAnzahl + " ";
+        const prodH = `${koeffH}H⁺ (aq)`;
+        const prodAn = `${s.anionUnicode} (aq)`;
+        const loesungStr = `${formatFormelUnicode(s.formel)} —H₂O→ ${prodH} + ${prodAn}`;
+        add({
+          key: `gleichungen|${s.formel}|gleichung`,
+          modus: "gleichungen",
+          klasse: "saeure",
+          richtung: "gleichung",
+          eingabeTyp: "gleichung",
+          frageText: "Formuliere die Lösungsgleichung:",
+          anzeige: `${formatFormelUnicode(s.formel)} (${s.name})`,
+          eduktAscii: s.formel,
+          produkte: [
+            { koeff: s.hAnzahl, stamm: "H", ladung: 1, vorzeichen: "+", einatomig: true },
+            { koeff: 1, stamm: s.anionStamm, ladung: s.anionLadung, vorzeichen: "-", einatomig: !s.mehratomig }
+          ],
+          loesungAnzeige: loesungStr,
+          meta: { saeure: s },
+          schritte: [
+            `Schritt 1: ${formatFormelUnicode(s.formel)} ist eine Säure und gibt H⁺ ab.`,
+            `Schritt 2: Aus einem Molekül entstehen ${s.hAnzahl} H⁺.`,
+            `Schritt 3: Zurück bleibt ${s.anionUnicode}.`,
+            `Schritt 4: Ladungskontrolle: ${s.hAnzahl} × (1+) und 1 × (${s.anionLadung}−) ergibt null.`,
+            `Ergebnis: ${loesungStr}`
+          ]
+        });
+      });
+
+      // Hydroxide
+      hydroxideListe.forEach(h => {
+        const katU = formatIonUnicode(h.kation.symbol, h.kation.ladung, "+");
+        const koeffKat = h.nKat === 1 ? "" : h.nKat + " ";
+        const koeffAn = h.nAn === 1 ? "" : h.nAn + " ";
+        const loesungStr = `${formatFormelUnicode(h.ascii)} —H₂O→ ${koeffKat}${katU} (aq) + ${koeffAn}OH⁻ (aq)`;
+        add({
+          key: `gleichungen|${h.ascii}|gleichung`,
+          modus: "gleichungen",
+          klasse: "hydroxid",
+          richtung: "gleichung",
+          eingabeTyp: "gleichung",
+          frageText: "Formuliere die Lösungsgleichung:",
+          anzeige: `${formatFormelUnicode(h.ascii)} (${h.name})`,
+          eduktAscii: h.ascii,
+          produkte: [
+            { koeff: h.nKat, stamm: h.kation.symbol, ladung: h.kation.ladung, vorzeichen: "+", einatomig: true },
+            { koeff: h.nAn, stamm: "OH", ladung: 1, vorzeichen: "-", einatomig: false }
+          ],
+          loesungAnzeige: loesungStr,
+          meta: { verbindung: h },
+          schritte: [
+            `Schritt 1: ${formatFormelUnicode(h.ascii)} ist ein Hydroxid und gibt OH⁻ ab.`,
+            `Schritt 2: Aus einer Formeleinheit entstehen ${h.nAn} OH⁻ und ${h.nKat} ${katU}.`,
+            `Schritt 3: Ladungskontrolle: ${h.nKat} × (${h.kation.ladung}+) und ${h.nAn} × (1−) ergibt null.`,
+            `Ergebnis: ${loesungStr}`
+          ]
+        });
+      });
+    }
+
+    return aufgaben;
+  }
+
+  function initialisierePools() {
+    INHALT.modi.forEach(m => {
+      const alle = generiereAlleAufgaben(m.id);
+      const ok = alle.length >= m.mindestanzahl;
+      console.log(
+        `[Selbsttest] Modus "${m.label}": ${alle.length} eindeutige Aufgaben (Mindestanzahl: ${m.mindestanzahl}) → ${ok ? "OK" : "ZU WENIG"}`
+      );
+      pools[m.id] = mischen(alle);
+      poolIndex[m.id] = 0;
+    });
+  }
+
+  function naechsteAusPool(modusId) {
+    if (!pools[modusId] || poolIndex[modusId] >= pools[modusId].length) {
+      pools[modusId] = mischen(generiereAlleAufgaben(modusId));
+      poolIndex[modusId] = 0;
+    }
+    return pools[modusId][poolIndex[modusId]++];
+  }
+
+  // =========================================================================
+  // EINGABEPRÜFUNG
+  // =========================================================================
+  function parseIonToken(raw) {
+    let s = unicodeZuAscii(raw).replace(/\s+/g, "");
+    // Koeffizient vorn abtrennen
+    let koeff = 1;
+    const km = s.match(/^(\d+)(.*)$/);
+    if (km) {
+      koeff = parseInt(km[1], 10);
+      s = km[2];
+    }
+
+    // Uneindeutige Schreibweise abfangen, z. B. SO42- (ohne ^ und ohne Klammer)
+    if (/^[A-Z][a-z]?\d*\d[+\-]$/.test(s) && /^[A-Za-z]+\d{2,}[+\-]$/.test(s) && !s.includes("^") && !s.includes("(")) {
+      return { uneindeutig: true, raw: s };
+    }
+    if (/^[A-Z][a-z]?[A-Z][a-z]?\d{2,}[+\-]$/.test(s) && !s.includes("^") && !s.includes("(")) {
+      return { uneindeutig: true, raw: s };
+    }
+
+    let stamm = "";
+    let ladung = 0;
+    let vorzeichen = "";
+
+    // Variante 1: mit ^ z. B. SO4^2- oder NO3^- oder Ca^2+
+    let m = s.match(/^([A-Za-z0-9()]+)\^(\d*)([+\-])$/);
+    if (m) {
+      stamm = m[1].replace(/[()]/g, "");
+      ladung = m[2] ? parseInt(m[2], 10) : 1;
+      vorzeichen = m[3];
+      return { koeff, stamm, ladung, vorzeichen, uneindeutig: false };
+    }
+
+    // Variante 2: mit Klammer (SO4)2- oder (NO3)-
+    m = s.match(/^\(([A-Za-z0-9]+)\)(\d*)([+\-])$/);
+    if (m) {
+      stamm = m[1];
+      ladung = m[2] ? parseInt(m[2], 10) : 1;
+      vorzeichen = m[3];
+      return { koeff, stamm, ladung, vorzeichen, uneindeutig: false };
+    }
+
+    // Variante 3: einatomige Ionen ohne ^ z. B. Ca2+, Al3+, Fe3+, H+, OH-, Cl-
+    m = s.match(/^([A-Za-z]+)(\d*)([+\-])$/);
+    if (m) {
+      stamm = m[1];
+      ladung = m[2] ? parseInt(m[2], 10) : 1;
+      vorzeichen = m[3];
+      return { koeff, stamm, ladung, vorzeichen, uneindeutig: false };
+    }
+
+    // Variante 4: mehratomig mit einfacher Ladung ohne Klammer z. B. NO3-, ClO3-, CH3COO-
+    m = s.match(/^([A-Za-z0-9]+)([+\-])$/);
+    if (m) {
+      stamm = m[1].replace(/[()]/g, "");
+      ladung = 1;
+      vorzeichen = m[2];
+      return { koeff, stamm, ladung, vorzeichen, uneindeutig: false };
+    }
+
+    return { ungueltig: true, raw: s };
+  }
+
+  function pruefeGleichung(eingabe, task) {
+    const raw = unicodeZuAscii(eingabe).trim();
+    // Pfeil prüfen
+    const pfeilMatch = raw.match(/\(\s*H2O\s*\)\s*(?:->|→)|(?:—|–|-)*\s*H2O\s*(?:->|→)|->|→/i);
+    if (!pfeilMatch) {
+      return { ok: false, fehlertyp: "pfeil" };
+    }
+    const teile = raw.split(/\(\s*H2O\s*\)\s*(?:->|→)|(?:—|–|-)*\s*H2O\s*(?:->|→)|->|→/i);
+    if (teile.length !== 2) {
+      return { ok: false, fehlertyp: "pfeil" };
+    }
+
+    let links = teile[0].replace(/\((?:aq|s|l|g)\)/gi, "").replace(/\s+/g, "");
+    const rechtsRaw = teile[1].trim();
+
+    if (normalisiereFormel(links) !== normalisiereFormel(task.eduktAscii)) {
+      return { ok: false, fehlertyp: "standard" };
+    }
+
+    // Produkte anhand von (aq) trennen
+    const aqMatches = rechtsRaw.match(/\(aq\)/gi);
+    if (!aqMatches || aqMatches.length < task.produkte.length) {
+      return { ok: false, fehlertyp: "aq" };
+    }
+
+    const segmente = rechtsRaw.split(/\(aq\)/i).map(x => x.trim()).filter(Boolean);
+    const ionenTokens = [];
+    for (let i = 0; i < segmente.length; i++) {
+      let seg = segmente[i];
+      if (i > 0) {
+        seg = seg.replace(/^\+\s*/, "");
+      }
+      if (!seg) continue;
+      const parsed = parseIonToken(seg);
+      if (parsed.uneindeutig) {
+        return { ok: false, schreibweiseHinweis: true, raw: parsed.raw };
+      }
+      if (parsed.ungueltig) {
+        return { ok: false, fehlertyp: "ladung" };
+      }
+      ionenTokens.push(parsed);
+    }
+
+    if (ionenTokens.length !== task.produkte.length) {
+      return { ok: false, fehlertyp: "standard" };
+    }
+
+    // Reihenfolgeunabhängig vergleichen
+    const erwartet = task.produkte.slice();
+    const matched = new Array(erwartet.length).fill(false);
+
+    for (const tok of ionenTokens) {
+      let gefunden = false;
+      for (let j = 0; j < erwartet.length; j++) {
+        if (matched[j]) continue;
+        const e = erwartet[j];
+        if (tok.stamm === e.stamm) {
+          if (tok.ladung !== e.ladung || tok.vorzeichen !== e.vorzeichen) {
+            return { ok: false, fehlertyp: "ladung", ion: formatFormelUnicode(tok.stamm) };
+          }
+          if (tok.koeff !== e.koeff) {
+            return { ok: false, fehlertyp: "koeffizient" };
+          }
+          matched[j] = true;
+          gefunden = true;
+          break;
+        }
+      }
+      if (!gefunden) {
+        return { ok: false, fehlertyp: "anion_oder_saeure" };
+      }
+    }
+
+    return { ok: true };
+  }
+
+  function pruefeAntwort(eingabe, task) {
+    const trimmed = eingabe.trim();
+    if (!trimmed) return { leer: true };
+
+    if (task.eingabeTyp === "gleichung") {
+      return pruefeGleichung(trimmed, task);
+    }
+
+    if (task.eingabeTyp === "formel") {
+      const normIn = normalisiereFormel(trimmed);
+      const normOk = task.akzeptiert.some(a => normalisiereFormel(a) === normIn);
+      if (normOk) return { ok: true };
+
+      // Spezifischer Fehlertyp: Klammer fehlt bei mehratomigem Anion
+      const ohneKlammer = task.akzeptiert.map(a => normalisiereFormel(a).replace(/[()]/g, ""));
+      if (ohneKlammer.includes(normIn)) {
+        return { ok: false, fehlertyp: "klammer" };
+      }
+      // Spezifischer Fehlertyp: falsche Indizes (gleiche Elementsymbole ohne Ziffern)
+      const nurBuchstaben = s => s.replace(/[\d()]/g, "");
+      if (task.akzeptiert.some(a => nurBuchstaben(normalisiereFormel(a)) === nurBuchstaben(normIn))) {
+        return { ok: false, fehlertyp: "indizes" };
+      }
+      return { ok: false, fehlertyp: "anion_oder_saeure" };
+    }
+
+    if (task.eingabeTyp === "name") {
+      const normIn = normalisiereName(trimmed);
+      if (task.akzeptiert.some(a => normalisiereName(a) === normIn)) {
+        return { ok: true };
+      }
+      // Römische Ziffer fehlt oder falsch
+      const kat = task.meta && task.meta.kation;
+      if (kat && kat.zifferPflicht) {
+        const ohneZiffer = normalisiereName(kat.basisName + (task.klasse === "hydroxid" ? "hydroxid" : task.meta.saeure.anionName));
+        if (normIn === ohneZiffer || normIn.startsWith(normalisiereName(kat.basisName + "("))) {
+          return { ok: false, fehlertyp: "roemisch" };
+        }
+      }
+      return { ok: false, fehlertyp: "anion_oder_saeure" };
+    }
+
+    return { ok: false, fehlertyp: "standard" };
+  }
+
+  function holeHinweis(fehlertyp, stufe, meta) {
+    const arr = INHALT.hinweise[fehlertyp] || INHALT.hinweise.standard;
+    let text = arr[stufe >= 2 ? 1 : 0] || arr[0];
+    if (meta && meta.ion) {
+      text = text.replace("{ION}", meta.ion);
+    } else {
+      text = text.replace("{ION}", "das Ion");
+    }
+    return text;
+  }
+
+  // =========================================================================
+  // LIVE-VORSCHAU
+  // =========================================================================
+  function aktualisiereVorschau() {
+    if (!aktuelleAufgabe || aktuelleAufgabe.eingabeTyp === "name") {
+      elPreview.textContent = "";
+      return;
+    }
+    const val = elInput.value;
+    if (!val.trim()) {
+      elPreview.textContent = "";
+      return;
+    }
+    let out = val
+      .replace(/->/g, "→")
+      .replace(/\^(\d*[+\-])/g, (_, g) => toSup(g));
+    out = out.replace(/([A-Za-z)])(\d+)/g, (_, p1, p2) => p1 + toSub(p2));
+    elPreview.innerHTML = "";
+    const label = document.createElement("span");
+    label.textContent = "Vorschau: ";
+    const strong = document.createElement("strong");
+    strong.textContent = out;
+    elPreview.appendChild(label);
+    elPreview.appendChild(strong);
+  }
+
+  // =========================================================================
+  // CHAT-AUSGABE
+  // =========================================================================
+  function addMessage(typ, headerText, bodyText, extraClass = "", steps = null) {
+    const wrap = document.createElement("div");
+    wrap.className = `msg msg-${typ} ${extraClass}`.trim();
+
+    if (headerText) {
+      const h = document.createElement("div");
+      h.className = "msg-header";
+      h.textContent = headerText;
+      wrap.appendChild(h);
+    }
+
+    const body = document.createElement("div");
+    body.textContent = bodyText;
+    wrap.appendChild(body);
+
+    if (Array.isArray(steps) && steps.length) {
+      const ul = document.createElement("ul");
+      ul.className = "step-list";
+      steps.forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+      wrap.appendChild(ul);
+    }
+
+    elChatLog.appendChild(wrap);
+    elChatLog.scrollTop = elChatLog.scrollHeight;
+
+    // Verlauf für KI-Kontext speichern (ohne Denkanzeigen)
+    if (typ === "user" || typ === "tutor" || typ === "ki") {
+      chatVerlauf.push({
+        role: typ === "user" ? "user" : "assistant",
+        content: (headerText ? headerText + ": " : "") + bodyText
+      });
+      if (chatVerlauf.length > 12) chatVerlauf = chatVerlauf.slice(-12);
+    }
+    return wrap;
+  }
+
+  function zeigeAufgabe(task) {
+    aktuelleAufgabe = task;
+    fehlversuche = 0;
+    hinweisGeklickt = false;
+    aufgabeGezaehlt = false;
+    aufgabeAbgeschlossen = false;
+    elBtnSolution.disabled = true;
+
+    const wrap = document.createElement("div");
+    wrap.className = "msg msg-tutor task";
+    const h = document.createElement("div");
+    h.className = "msg-header";
+    h.textContent = "Tutor";
+    const p = document.createElement("div");
+    p.textContent = task.frageText;
+    const f = document.createElement("div");
+    f.className = "task-formula";
+    f.textContent = task.anzeige;
+    wrap.appendChild(h);
+    wrap.appendChild(p);
+    wrap.appendChild(f);
+    elChatLog.appendChild(wrap);
+    elChatLog.scrollTop = elChatLog.scrollHeight;
+
+    aktualisiereVorschau();
+    fokusEingabe();
+  }
+
+  function fokusEingabe() {
+    elInput.focus();
+  }
+
+  // =========================================================================
+  // STATISTIK (localStorage)
+  // =========================================================================
+  function ladeStatistik() {
+    try {
+      const raw = localStorage.getItem(INHALT.storageKey);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (typeof obj.bearbeitet === "number" && typeof obj.richtig === "number" && typeof obj.falsch === "number") {
+          statistik = obj;
+        }
+      }
+    } catch {
+      // localStorage ggf. blockiert
+    }
+    aktualisiereStatistikAnzeige();
+  }
+
+  function speichereStatistik() {
+    try {
+      localStorage.setItem(INHALT.storageKey, JSON.stringify(statistik));
+    } catch {
+      // ignorieren
+    }
+    aktualisiereStatistikAnzeige();
+  }
+
+  function aktualisiereStatistikAnzeige() {
+    const gesamt = statistik.richtig + statistik.falsch;
+    const quote = gesamt > 0 ? Math.round((statistik.richtig / gesamt) * 100) : 0;
+    elStatTasks.textContent = String(statistik.bearbeitet);
+    elStatCorrect.textContent = String(statistik.richtig);
+    elStatWrong.textContent = String(statistik.falsch);
+    elStatRate.textContent = `${quote} %`;
+  }
+
+  // =========================================================================
+  // KI-TUTOR (über Proxy)
+  // =========================================================================
+  function bereinigeKiText(str) {
+    return String(str || "")
+      .replace(/\*\*/g, "")
+      .replace(/__/g, "")
+      .replace(/`/g, "")
+      .trim();
+  }
+
+  function holeKurztheorieAktuell() {
+    if (!aktuelleAufgabe) return INHALT.kurztheorie.saeuren;
+    if (aktuelleAufgabe.modus === "gleichungen") return INHALT.kurztheorie.gleichungen;
+    if (aktuelleAufgabe.klasse === "hydroxid") return INHALT.kurztheorie.hydroxide;
+    if (aktuelleAufgabe.klasse === "salz") return INHALT.kurztheorie.salze;
+    return INHALT.kurztheorie.saeuren;
+  }
+
+  async function frageKiTutor(benutzerFrage, istTheorie) {
+    const kurztheorie = holeKurztheorieAktuell();
+
+    if (!istGueltigeProxyUrl(PROXY_URL)) {
+      addMessage("tutor", "Tutor (Kurztheorie)", `Der KI-Tutor ist nicht aktiviert (keine gültige Proxy-URL).\n\n${kurztheorie}`, "hint");
+      fokusEingabe();
+      return;
+    }
+
+    if (kiAnfragen >= AI_MAX) {
+      addMessage("tutor", "Tutor (Kurztheorie)", `Der Tutor ist gerade nicht erreichbar (Technisch: Anfrage-Limit ${AI_MAX} pro Seitenaufruf erreicht).\n\n${kurztheorie}`, "hint");
+      fokusEingabe();
+      return;
+    }
+
+    const denkEl = addMessage("ki-thinking", "🤖 KI-Tutor", "Denkt nach...");
+    kiAnfragen++;
+
+    const statusText = aufgabeAbgeschlossen ? "abgeschlossen" : "offen";
+    const systemPrompt = [
+      "Du bist ein freundlicher Schweizer Gymnasium-Lern-Tutor für Chemie.",
+      "Sprache: Deutsch, Schweizer Rechtschreibung (ss statt ß), Du-Form, höchstens 90 Wörter, einfache Sprache.",
+      "Erkläre Theorie, gib Tipps, stelle Rückfragen und ermutige. Arbeite sokratisch (mit Fragen statt fertigen Antworten).",
+      `Die Lösung der aktuellen Aufgabe darfst du NUR verraten, wenn der Status "abgeschlossen" ist. Aktueller Status: ${statusText}.`,
+      `Themenrahmen: ${INHALT.themenrahmen}`,
+      INHALT.kiFachKontext,
+      aktuelleAufgabe
+        ? `Aktuelle Aufgabe: ${aktuelleAufgabe.frageText} ${aktuelleAufgabe.anzeige} | Geheime Lösung: ${aktuelleAufgabe.loesungAnzeige}`
+        : "Aktuell keine Aufgabe geöffnet."
+    ].join("\n");
+
+    const letzte = chatVerlauf.slice(-6).map(m => ({ role: m.role, content: m.content }));
+    const userMsg = istTheorie
+      ? "Erkläre mir kurz die Theorie zur aktuellen Aufgabe."
+      : benutzerFrage;
+
+    const payload = {
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...letzte,
+        { role: "user", content: userMsg }
+      ],
+      max_tokens: 400
+    };
+
+    try {
+      const resp = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        let detail = "";
+        try { detail = (await resp.text()).slice(0, 120); } catch {}
+        denkEl.remove();
+        addMessage(
+          "tutor",
+          "Tutor (Kurztheorie)",
+          `Der Tutor ist gerade nicht erreichbar (Technisch: HTTP ${resp.status}${detail ? ": " + detail : ""}).\n\n${kurztheorie}`,
+          "hint"
+        );
+        fokusEingabe();
+        return;
+      }
+
+      const data = await resp.json();
+      const rawContent = data?.choices?.[0]?.message?.content;
+      const clean = bereinigeKiText(rawContent);
+      denkEl.remove();
+
+      if (!clean) {
+        addMessage(
+          "tutor",
+          "Tutor (Kurztheorie)",
+          `Der KI-Tutor hat eine leere Antwort geliefert. Bitte versuche es noch einmal.\n\n${kurztheorie}`,
+          "hint"
+        );
+      } else {
+        addMessage("ki", "🤖 KI-Tutor", clean);
+      }
+    } catch (err) {
+      denkEl.remove();
+      addMessage(
+        "tutor",
+        "Tutor (Kurztheorie)",
+        `Der Tutor ist gerade nicht erreichbar (Technisch: ${err && err.message ? err.message : "Netzwerkfehler"}).\n\n${kurztheorie}`,
+        "hint"
+      );
+    }
+    fokusEingabe();
+  }
+
+  // =========================================================================
+  // INTERAKTION
+  // =========================================================================
+  function verarbeiteAntwort() {
+    if (!aktuelleAufgabe) return;
+    const text = elInput.value;
+    if (!text.trim()) {
+      fokusEingabe();
+      return;
+    }
+
+    addMessage("user", "Du", text);
+    elInput.value = "";
+    aktualisiereVorschau();
+
+    const ergebnis = pruefeAntwort(text, aktuelleAufgabe);
+
+    if (ergebnis.schreibweiseHinweis) {
+      addMessage(
+        "tutor",
+        "💡 Hinweis zur Schreibweise",
+        `«${ergebnis.raw}» ist nicht eindeutig. Nutze z. B. SO4^2-, (SO4)2- oder SO₄²⁻. Dies zählt nicht als Fehlversuch.`,
+        "hint"
+      );
+      fokusEingabe();
+      return;
+    }
+
+    if (!aufgabeGezaehlt) {
+      statistik.bearbeitet++;
+      aufgabeGezaehlt = true;
+    }
+
+    if (ergebnis.ok) {
+      statistik.richtig++;
+      aufgabeAbgeschlossen = true;
+      speichereStatistik();
+      addMessage(
+        "tutor",
+        "✅ Richtig",
+        `Sehr gut! Die Lösung lautet ${aktuelleAufgabe.loesungAnzeige}.`,
+        "correct"
+      );
+      zeigeAufgabe(naechsteAusPool(aktuellerModus));
+    } else {
+      statistik.falsch++;
+      fehlversuche++;
+      elBtnSolution.disabled = false;
+      speichereStatistik();
+      const hinweisText = holeHinweis(ergebnis.fehlertyp, fehlversuche, ergebnis);
+      addMessage(
+        "tutor",
+        "❌ Noch nicht richtig",
+        hinweisText,
+        "wrong"
+      );
+      fokusEingabe();
+    }
+  }
+
+  function zeigeHinweisButton() {
+    if (!aktuelleAufgabe) return;
+    hinweisGeklickt = true;
+    elBtnSolution.disabled = false;
+    const ft = aktuelleAufgabe.eingabeTyp === "gleichung"
+      ? "pfeil"
+      : (aktuelleAufgabe.eingabeTyp === "name" && aktuelleAufgabe.meta?.kation?.zifferPflicht ? "roemisch" : "anion_oder_saeure");
+    const hinweis = holeHinweis(ft, fehlversuche >= 1 ? 2 : 1, {});
+    addMessage("tutor", "💡 Hinweis", hinweis, "hint");
+    fokusEingabe();
+  }
+
+  function zeigeLoesung() {
+    if (!aktuelleAufgabe) return;
+    aufgabeAbgeschlossen = true;
+    addMessage(
+      "tutor",
+      "Lösungsweg",
+      `Lösung: ${aktuelleAufgabe.loesungAnzeige}`,
+      "",
+      aktuelleAufgabe.schritte
+    );
+    fokusEingabe();
+  }
+
+  function wechsleModus(modusId) {
+    aktuellerModus = modusId;
+    document.querySelectorAll(".btn-mode").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === modusId);
+    });
+    const m = INHALT.modi.find(x => x.id === modusId);
+    addMessage("tutor", "Tutor", `Modus gewechselt: ${m ? m.label : modusId}.`);
+    zeigeAufgabe(naechsteAusPool(aktuellerModus));
+  }
+
+  // =========================================================================
+  // INITIALISIERUNG
+  // =========================================================================
+  function init() {
+    // Logo & Titel
+    elTitle.textContent = INHALT.seitentitel;
+    if (LOGO_SRC && LOGO_SRC.trim()) {
+      elLogo.src = LOGO_SRC.trim();
+      elLogo.onerror = () => { elLogo.style.display = "none"; };
+    } else {
+      elLogo.style.display = "none";
+    }
+
+    // KI-Status
+    if (istGueltigeProxyUrl(PROXY_URL)) {
+      elKiStatus.textContent = "🤖 KI-Tutor ist aktiv";
+      elKiStatus.classList.add("active");
+    } else {
+      elKiStatus.textContent = "🤖 KI-Tutor ist inaktiv";
+      elKiStatus.classList.remove("active");
+    }
+
+    // Modus-Schaltflächen
+    INHALT.modi.forEach(m => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-mode" + (m.id === aktuellerModus ? " active" : "");
+      btn.dataset.mode = m.id;
+      btn.textContent = m.label;
+      btn.addEventListener("click", () => wechsleModus(m.id));
+      elModeButtons.appendChild(btn);
+    });
+
+    // Events
+    elBtnSubmit.addEventListener("click", verarbeiteAntwort);
+    elInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verarbeiteAntwort();
+      }
+    });
+    elInput.addEventListener("input", aktualisiereVorschau);
+    elBtnHint.addEventListener("click", zeigeHinweisButton);
+    elBtnSolution.addEventListener("click", zeigeLoesung);
+    elBtnNext.addEventListener("click", () => {
+      zeigeAufgabe(naechsteAusPool(aktuellerModus));
+    });
+    elBtnTheory.addEventListener("click", () => {
+      addMessage("user", "Du", "Theorie erklären");
+      frageKiTutor("", true);
+    });
+    elBtnAskAi.addEventListener("click", () => {
+      const q = elInput.value.trim();
+      if (!q) {
+        addMessage("tutor", "💡 Hinweis", "Bitte schreibe zuerst eine konkrete Frage in das Eingabefeld.", "hint");
+        fokusEingabe();
+        return;
+      }
+      addMessage("user", "Du", q);
+      elInput.value = "";
+      aktualisiereVorschau();
+      frageKiTutor(q, false);
+    });
+    elResetStats.addEventListener("click", () => {
+      if (confirm("Möchtest du die Lernstatistik wirklich zurücksetzen?")) {
+        statistik = { bearbeitet: 0, richtig: 0, falsch: 0 };
+        speichereStatistik();
+        fokusEingabe();
+      }
+    });
+
+    // Start
+    ladeStatistik();
+    initialisierePools();
+    addMessage("tutor", "Tutor", INHALT.begruessung);
+    zeigeAufgabe(naechsteAusPool(aktuellerModus));
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
